@@ -1,0 +1,42 @@
+import 'package:bloc/bloc.dart';
+import 'package:catatuang_flutter/blocs/auth/auth_event.dart';
+import 'package:catatuang_flutter/blocs/auth/auth_state.dart';
+import 'package:catatuang_flutter/repositories/auth_repository.dart';
+
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  final AuthRepository authRepository;
+
+  AuthBloc(this.authRepository) : super(const AuthState.initial()) {
+    on<AuthEvent>((event, emit) async {
+      await event.when(
+        login: (email, password) => _onLogin(email, password, emit),
+        register: (email, password, name) => _onRegister(email, password, name, emit),
+        logout: () => _onLogout(emit),
+      );
+    });
+  }
+
+  Future<void> _onLogin(String email, String password, Emitter<AuthState> emit) async {
+    emit(const AuthState.loading());
+    try {
+      final user = await authRepository.login(email, password);
+      emit(AuthState.authenticated(user));
+    } catch (e) {
+      emit(AuthState.error(e.toString()));
+    }
+  }
+
+  Future<void> _onRegister(String email, String password, String name, Emitter<AuthState> emit) async {
+    emit(const AuthState.loading());
+    try {
+      final user = await authRepository.register(email, password, name);
+      emit(AuthState.authenticated(user));
+    } catch (e) {
+      emit(AuthState.error(e.toString()));
+    }
+  }
+
+  Future<void> _onLogout(Emitter<AuthState> emit) async {
+    emit(const AuthState.unauthenticated());
+  }
+}
