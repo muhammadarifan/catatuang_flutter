@@ -1,3 +1,6 @@
+import 'package:catatuang_flutter/constant.dart';
+import 'package:catatuang_flutter/models/wallet_transaction_summary/wallet_transaction_summary.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:catatuang_flutter/models/wallet/wallet.dart';
 
@@ -7,7 +10,10 @@ class WalletRepository {
   WalletRepository(this.pb);
 
   Future<Wallet> create(Wallet wallet) async {
-    final data = wallet.toJson();
+    final activeWorkspace = await FlutterSecureStorage().read(
+      key: Constant.activeWorkspaceId,
+    );
+    final data = wallet.copyWith(workspaceId: activeWorkspace ?? '').toJson();
     final record = await pb.collection('wallets').create(body: data);
     return Wallet.fromJson(record.toJson());
   }
@@ -23,7 +29,24 @@ class WalletRepository {
   }
 
   Future<List<Wallet>> getAll() async {
-    final records = await pb.collection('wallets').getFullList();
-    return records.map((r) => Wallet.fromJson(r.toJson())).toList();
+    final result = await Future.wait([
+      pb.collection('wallets').getFullList(),
+      pb.collection('wallet_transaction_summary').getFullList(),
+    ]);
+
+    final records = result[0];
+    final summary = result[1];
+
+    final wallets = records.map((r) => Wallet.fromJson(r.toJson())).toList();
+
+    for (var i = 0; i < wallets.length; i++) {
+      wallets[i] = wallets[i].copyWith(
+        transactionSummary: WalletTransactionSummary.fromJson(
+          summary.where((s) => s.id == wallets[i].id).first.toJson(),
+        ),
+      );
+    }
+
+    return wallets;
   }
 }

@@ -10,13 +10,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthEvent>((event, emit) async {
       await event.when(
         login: (email, password) => _onLogin(email, password, emit),
-        register: (email, password, name) => _onRegister(email, password, name, emit),
+        register: (email, password, name) =>
+            _onRegister(email, password, name, emit),
         logout: () => _onLogout(emit),
       );
     });
   }
 
-  Future<void> _onLogin(String email, String password, Emitter<AuthState> emit) async {
+  Future<void> _onLogin(
+    String email,
+    String password,
+    Emitter<AuthState> emit,
+  ) async {
     emit(const AuthState.loading());
     try {
       final user = await authRepository.login(email, password);
@@ -26,7 +31,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Future<void> _onRegister(String email, String password, String name, Emitter<AuthState> emit) async {
+  Future<void> _onRegister(
+    String email,
+    String password,
+    String name,
+    Emitter<AuthState> emit,
+  ) async {
     emit(const AuthState.loading());
     try {
       final user = await authRepository.register(email, password, name);

@@ -7,7 +7,8 @@ import 'package:catatuang_flutter/repositories/transaction_repository.dart';
 class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   final TransactionRepository transactionRepository;
 
-  TransactionBloc(this.transactionRepository) : super(const TransactionState.initial()) {
+  TransactionBloc(this.transactionRepository)
+    : super(const TransactionState.initial()) {
     on<TransactionEvent>((event, emit) async {
       await event.when(
         create: (transaction) => _onCreate(transaction, emit),
@@ -18,7 +19,10 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     });
   }
 
-  Future<void> _onCreate(Transaction transaction, Emitter<TransactionState> emit) async {
+  Future<void> _onCreate(
+    Transaction transaction,
+    Emitter<TransactionState> emit,
+  ) async {
     emit(const TransactionState.loading());
     try {
       await transactionRepository.create(transaction);
@@ -29,7 +33,11 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     }
   }
 
-  Future<void> _onUpdate(String id, Transaction transaction, Emitter<TransactionState> emit) async {
+  Future<void> _onUpdate(
+    String id,
+    Transaction transaction,
+    Emitter<TransactionState> emit,
+  ) async {
     emit(const TransactionState.loading());
     try {
       await transactionRepository.update(id, transaction);

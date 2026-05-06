@@ -7,6 +7,7 @@ import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 class TransactionsScreen extends StatelessWidget {
   const TransactionsScreen({super.key});
@@ -24,7 +25,9 @@ class TransactionsScreen extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Delete Transaction'),
-        content: const Text('Are you sure you want to delete this transaction?'),
+        content: const Text(
+          'Are you sure you want to delete this transaction?',
+        ),
         actions: [
           TextButton(
             onPressed: () => context.pop(),
@@ -45,7 +48,8 @@ class TransactionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
-      value: ServiceLocator.getIt<TransactionBloc>()..add(TransactionEvent.getAll()),
+      value: ServiceLocator.getIt<TransactionBloc>()
+        ..add(TransactionEvent.getAll()),
       child: BlocListener<TransactionBloc, TransactionState>(
         listener: (context, state) {
           // Close bottom sheet on success
@@ -62,13 +66,33 @@ class TransactionsScreen extends StatelessWidget {
                   itemCount: transactions.length,
                   itemBuilder: (context, index) {
                     final transaction = transactions[index];
+                    final date = DateFormat(
+                      'dd MMM yyyy',
+                    ).format(transaction.created);
                     return ListTile(
-                      title: Text('${transaction.amount} - ${transaction.type}'),
-                      subtitle: Text(
-                        'Note: ${transaction.note}, Created: ${transaction.created.toString()}',
+                      dense: true,
+                      title: Row(
+                        spacing: 4,
+                        children: [
+                          Container(
+                            padding: const .symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: transaction.type == 'in'
+                                  ? Colors.green
+                                  : Colors.red,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(transaction.type.toUpperCase()),
+                          ),
+                          Text(transaction.amount.toString()),
+                        ],
                       ),
+                      subtitle: Text('Note: ${transaction.note}, Date: $date'),
                       trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
+                        mainAxisSize: .min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.edit),

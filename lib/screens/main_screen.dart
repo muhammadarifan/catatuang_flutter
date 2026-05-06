@@ -18,7 +18,7 @@ class _MainScreenState extends State<MainScreen> {
     '/main/workspace',
     '/main/wallets',
     '/main/transactions',
-    '/main/users',
+    '/main/members',
   ];
 
   void _onItemTapped(int index) {
@@ -41,7 +41,7 @@ class _MainScreenState extends State<MainScreen> {
             icon: Icon(Icons.receipt),
             label: 'Transactions',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Users'),
+          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Members'),
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: Colors.amber[800],

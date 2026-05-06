@@ -24,11 +24,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
-        const Expanded(
-          child: Center(
-            child: Text('Welcome to Catat Uang!'),
-          ),
-        ),
+        const Expanded(child: Center(child: Text('Welcome to Catat Uang!'))),
       ],
     );
   }

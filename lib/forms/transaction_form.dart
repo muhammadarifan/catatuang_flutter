@@ -1,9 +1,10 @@
 import 'package:catatuang_flutter/blocs/transaction/transaction_bloc.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_event.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
+import 'package:catatuang_flutter/blocs/wallet/wallet_bloc.dart';
+import 'package:catatuang_flutter/blocs/wallet/wallet_event.dart';
+import 'package:catatuang_flutter/blocs/wallet/wallet_state.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
-import 'package:catatuang_flutter/models/wallet/wallet.dart';
-import 'package:catatuang_flutter/models/workspace/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,39 +12,63 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:get_it/get_it.dart';
 
 class TransactionForm extends HookWidget {
-  const TransactionForm({super.key, this.transaction, this.wallet, this.workspace});
+  const TransactionForm({super.key, this.transaction});
 
   final Transaction? transaction;
-  final Wallet? wallet;
-  final Workspace? workspace;
   bool get isEditing => transaction != null;
 
-  void save(BuildContext context, {required int amount, required String type, required String note}) {
+  void save(
+    BuildContext context, {
+    required int amount,
+    required String type,
+    required String walletId,
+    required String note,
+  }) {
     final bloc = context.read<TransactionBloc>();
     if (isEditing) {
       return bloc.add(
-        TransactionEvent.update(transaction!.id, transaction!.copyWith(amount: amount, type: type, note: note)),
+        TransactionEvent.update(
+          transaction!.id,
+          transaction!.copyWith(
+            amount: amount,
+            type: type,
+            walletId: walletId,
+            note: note,
+          ),
+        ),
       );
     } else {
-      bloc.add(TransactionEvent.create(Transaction.create(
-        walletId: wallet?.id ?? '',
-        amount: amount,
-        type: type,
-        note: note,
-      ).copyWith(workspaceId: workspace?.id ?? '')));
+      bloc.add(
+        TransactionEvent.create(
+          Transaction.create(
+            walletId: walletId,
+            amount: amount,
+            type: type,
+            note: note,
+          ),
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final amountController = useTextEditingController(text: transaction?.amount.toString());
+    final amountController = useTextEditingController(
+      text: transaction?.amount.toString(),
+    );
     final noteController = useTextEditingController(text: transaction?.note);
-    final typeController = useState<String>(transaction?.type ?? 'income');
+    final typeState = useMemoized(() => ValueNotifier(transaction?.type));
+    final walletState = useMemoized(() => ValueNotifier(transaction?.walletId));
 
-    return BlocProvider.value(
-      value: GetIt.I<TransactionBloc>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: GetIt.I<TransactionBloc>()),
+        BlocProvider.value(
+          value: GetIt.I<WalletBloc>()..add(WalletEvent.getAll()),
+        ),
+      ],
       child: Container(
-        padding: const EdgeInsets.all(16.0),
+        padding: const .all(16.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -63,16 +88,55 @@ class TransactionForm extends HookWidget {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              initialValue: typeController.value,
-              onChanged: (value) => typeController.value = value!,
+              initialValue: typeState.value,
+              onChanged: (value) => typeState.value = value!,
               items: const [
-                DropdownMenuItem(value: 'income', child: Text('Income')),
-                DropdownMenuItem(value: 'expense', child: Text('Expense')),
+                DropdownMenuItem(value: 'in', child: Text('In')),
+                DropdownMenuItem(value: 'out', child: Text('Out')),
               ],
               decoration: const InputDecoration(
                 labelText: 'Type',
                 border: OutlineInputBorder(),
               ),
+            ),
+            const SizedBox(height: 16),
+            BlocBuilder<WalletBloc, WalletState>(
+              builder: (context, state) {
+                // 1. Extract the items first
+                final List<DropdownMenuItem<String>>
+                dropdownItems = state.maybeWhen(
+                  success: (wallets) => wallets
+                      .map(
+                        (wallet) => DropdownMenuItem(
+                          value: wallet.id,
+                          child: Text(wallet.name),
+                        ),
+                      )
+                      .toList(),
+                  orElse: () => [
+                    const DropdownMenuItem(
+                      value:
+                          '', // Make sure this matches your default state value if possible
+                      child: Text('Loading...'),
+                    ),
+                  ],
+                );
+
+                return DropdownButtonFormField<String>(
+                  // Use value instead of initialValue for better control with BLoC
+                  initialValue: walletState.value,
+                  onChanged: (value) {
+                    if (value != null) {
+                      walletState.value = value;
+                    }
+                  },
+                  items: dropdownItems,
+                  decoration: const InputDecoration(
+                    labelText: 'Wallet',
+                    border: OutlineInputBorder(),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -89,7 +153,13 @@ class TransactionForm extends HookWidget {
                   onPressed: () {
                     final amount = int.tryParse(amountController.text);
                     if (amount == null) return;
-                    save(context, amount: amount, type: typeController.value, note: noteController.text);
+                    save(
+                      context,
+                      amount: amount,
+                      type: typeState.value!,
+                      walletId: walletState.value!,
+                      note: noteController.text,
+                    );
                   },
                   child: Text(isEditing ? 'Update' : 'Create'),
                 );

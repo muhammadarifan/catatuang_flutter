@@ -30,18 +30,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _register() {
     if (_passwordController.text != _confirmPasswordController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Passwords do not match')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Passwords do not match')));
       return;
     }
 
     final authBloc = context.read<AuthBloc>();
-    authBloc.add(AuthEvent.register(
-      email: _emailController.text,
-      password: _passwordController.text,
-      name: _nameController.text,
-    ));
+    authBloc.add(
+      AuthEvent.register(
+        email: _emailController.text,
+        password: _passwordController.text,
+        name: _nameController.text,
+      ),
+    );
   }
 
   @override

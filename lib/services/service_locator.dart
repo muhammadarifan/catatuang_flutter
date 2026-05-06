@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'pocketbase_service.dart';
@@ -5,10 +6,13 @@ import '../repositories/auth_repository.dart';
 import '../repositories/transaction_repository.dart';
 import '../repositories/wallet_repository.dart';
 import '../repositories/workspace_repository.dart';
+import '../repositories/member_repository.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/transaction/transaction_bloc.dart';
 import '../blocs/wallet/wallet_bloc.dart';
 import '../blocs/workspace/workspace_bloc.dart';
+import '../blocs/member/member_bloc.dart';
+import '../blocs/active_workspace/active_workspace_bloc.dart';
 
 class ServiceLocator {
   static final GetIt _getIt = GetIt.instance;
@@ -28,11 +32,24 @@ class ServiceLocator {
     _getIt.registerSingleton<TransactionRepository>(TransactionRepository(pb));
     _getIt.registerSingleton<WalletRepository>(WalletRepository(pb));
     _getIt.registerSingleton<WorkspaceRepository>(WorkspaceRepository(pb));
+    _getIt.registerSingleton<MemberRepository>(MemberRepository(pb));
 
     // Register blocs
     _getIt.registerSingleton<AuthBloc>(AuthBloc(_getIt<AuthRepository>()));
-    _getIt.registerSingleton<TransactionBloc>(TransactionBloc(_getIt<TransactionRepository>()));
-    _getIt.registerSingleton<WalletBloc>(WalletBloc(_getIt<WalletRepository>()));
-    _getIt.registerSingleton<WorkspaceBloc>(WorkspaceBloc(_getIt<WorkspaceRepository>()));
+    _getIt.registerSingleton<TransactionBloc>(
+      TransactionBloc(_getIt<TransactionRepository>()),
+    );
+    _getIt.registerSingleton<WalletBloc>(
+      WalletBloc(_getIt<WalletRepository>()),
+    );
+    _getIt.registerSingleton<WorkspaceBloc>(
+      WorkspaceBloc(_getIt<WorkspaceRepository>()),
+    );
+    _getIt.registerSingleton<MemberBloc>(
+      MemberBloc(_getIt<MemberRepository>()),
+    );
+    _getIt.registerSingleton<ActiveWorkspaceBloc>(
+      ActiveWorkspaceBloc(const FlutterSecureStorage()),
+    );
   }
 }

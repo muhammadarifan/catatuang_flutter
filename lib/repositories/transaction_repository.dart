@@ -1,3 +1,5 @@
+import 'package:catatuang_flutter/constant.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
 
@@ -7,7 +9,13 @@ class TransactionRepository {
   TransactionRepository(this.pb);
 
   Future<Transaction> create(Transaction transaction) async {
-    final data = transaction.toJson();
+    final activeWorkspace = await FlutterSecureStorage().read(
+      key: Constant.activeWorkspaceId,
+    );
+    final data = transaction
+        .copyWith(workspaceId: activeWorkspace ?? '')
+        .toJson();
+    print(data);
     final record = await pb.collection('transactions').create(body: data);
     return Transaction.fromJson(record.toJson());
   }

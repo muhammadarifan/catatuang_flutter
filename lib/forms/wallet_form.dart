@@ -22,7 +22,11 @@ class WalletForm extends HookWidget {
         WalletEvent.update(wallet!.id, wallet!.copyWith(name: name)),
       );
     } else {
-      bloc.add(WalletEvent.create(Wallet.create(name: name).copyWith(workspaceId: workspace?.id ?? '')));
+      bloc.add(
+        WalletEvent.create(
+          Wallet.create(name: name).copyWith(workspaceId: workspace?.id ?? ''),
+        ),
+      );
     }
   }
 

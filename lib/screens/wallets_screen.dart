@@ -62,25 +62,26 @@ class WalletsScreen extends StatelessWidget {
                   itemCount: wallets.length,
                   itemBuilder: (context, index) {
                     final wallet = wallets[index];
+                    final totalIn = wallet.transactionSummary?.totalIn ?? 0;
+                    final totalOut = wallet.transactionSummary?.totalOut ?? 0;
+                    final balance = wallet.transactionSummary?.balance ?? 0;
                     return ListTile(
+                      dense: true,
                       title: Text(wallet.name),
                       subtitle: Text(
-                        'Created: ${wallet.created.toString()}',
+                        'Total In : $totalIn\nTotal Out : $totalOut\nBalance : $balance',
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.edit),
-                            onPressed: () => showWalletForm(
-                              context,
-                              wallet: wallet,
-                            ),
+                            onPressed: () =>
+                                showWalletForm(context, wallet: wallet),
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete),
-                            onPressed: () =>
-                                deleteWallet(context, wallet.id),
+                            onPressed: () => deleteWallet(context, wallet.id),
                           ),
                         ],
                       ),

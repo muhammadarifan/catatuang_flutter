@@ -29,7 +29,11 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     }
   }
 
-  Future<void> _onUpdate(String id, Wallet wallet, Emitter<WalletState> emit) async {
+  Future<void> _onUpdate(
+    String id,
+    Wallet wallet,
+    Emitter<WalletState> emit,
+  ) async {
     emit(const WalletState.loading());
     try {
       await walletRepository.update(id, wallet);

@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:catatuang_flutter/blocs/workspace/workspace_bloc.dart';
 import 'package:catatuang_flutter/blocs/workspace/workspace_event.dart';
 import 'package:catatuang_flutter/blocs/workspace/workspace_state.dart';
+import 'package:catatuang_flutter/blocs/active_workspace/active_workspace_bloc.dart';
+import 'package:catatuang_flutter/blocs/active_workspace/active_workspace_event.dart';
+import 'package:catatuang_flutter/blocs/active_workspace/active_workspace_state.dart';
 import 'package:catatuang_flutter/models/workspace/workspace.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
 import 'package:go_router/go_router.dart';
@@ -44,9 +47,17 @@ class WorkspaceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: ServiceLocator.getIt<WorkspaceBloc>()
-        ..add(WorkspaceEvent.getAll()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(
+          value: ServiceLocator.getIt<WorkspaceBloc>()
+            ..add(WorkspaceEvent.getAll()),
+        ),
+        BlocProvider.value(
+          value: ServiceLocator.getIt<ActiveWorkspaceBloc>()
+            ..add(ActiveWorkspaceEvent.getActive()),
+        ),
+      ],
       child: BlocListener<WorkspaceBloc, WorkspaceState>(
         listener: (context, state) {
           state.whenOrNull(success: (_) => context.pop());
@@ -54,63 +65,88 @@ class WorkspaceScreen extends StatelessWidget {
         child: Scaffold(
           appBar: AppBar(title: const Text('Workspaces')),
           body: BlocBuilder<WorkspaceBloc, WorkspaceState>(
-            builder: (context, state) {
-              return state.when(
+            builder: (context, workspaceState) {
+              return workspaceState.when(
                 initial: () => const Center(child: Text('Initializing...')),
                 loading: () => const Center(child: CircularProgressIndicator()),
-                success: (workspaces) => ListView.builder(
-                  itemCount: workspaces.length,
-                  itemBuilder: (context, index) {
-                    final workspace = workspaces[index];
-                    return ListTile(
-                      dense: true,
-                      selected: true,
-                      title: Text(workspace.name),
-                      trailing: PopupMenuButton<String>(
-                        icon: Icon(Icons.more_vert),
-                        onSelected: (value) {
-                          if (value == 'Activate') {
-                          } else if (value == 'Edit') {
-                            showWorkspaceForm(context, workspace: workspace);
-                          } else if (value == 'Delete') {
-                            deleteWorkspace(context, workspace.id);
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(
-                            value: 'Activate',
-                            child: Text('Activate'),
-                          ),
-                          const PopupMenuItem(
-                            value: 'Edit',
-                            child: Text('Edit'),
-                          ),
-                          const PopupMenuItem(
-                            value: 'Delete',
-                            child: Text('Delete'),
-                          ),
-                        ],
-                      ),
-                      // trailing: Row(
-                      //   mainAxisSize: MainAxisSize.min,
-                      //   children: [
-                      //     IconButton(
-                      //       icon: const Icon(Icons.edit),
-                      //       onPressed: () => showWorkspaceForm(
-                      //         context,
-                      //         workspace: workspace,
-                      //       ),
-                      //     ),
-                      //     IconButton(
-                      //       icon: const Icon(Icons.delete),
-                      //       onPressed: () =>
-                      //           deleteWorkspace(context, workspace.id),
-                      //     ),
-                      //   ],
-                      // ),
-                    );
-                  },
-                ),
+                success: (workspaces) =>
+                    BlocBuilder<ActiveWorkspaceBloc, ActiveWorkspaceState>(
+                      builder: (context, activeState) {
+                        return ListView.builder(
+                          itemCount: workspaces.length,
+                          itemBuilder: (context, index) {
+                            final workspace = workspaces[index];
+                            final isActive =
+                                activeState.whenOrNull(
+                                  success: (id) => id == workspace.id,
+                                ) ??
+                                false;
+                            return ListTile(
+                              dense: true,
+                              selected: isActive,
+                              title: Text(
+                                '${workspace.name} ${isActive ? 'Active' : null}',
+                              ),
+                              subtitle: Text(
+                                (workspace.transactionSummary?.totalBalance ??
+                                        0)
+                                    .toString(),
+                              ),
+                              trailing: PopupMenuButton<String>(
+                                icon: Icon(Icons.more_vert),
+                                onSelected: (value) {
+                                  if (value == 'Activate') {
+                                    context.read<ActiveWorkspaceBloc>().add(
+                                      ActiveWorkspaceEvent.setActive(
+                                        workspace.id,
+                                      ),
+                                    );
+                                  } else if (value == 'Edit') {
+                                    showWorkspaceForm(
+                                      context,
+                                      workspace: workspace,
+                                    );
+                                  } else if (value == 'Delete') {
+                                    deleteWorkspace(context, workspace.id);
+                                  }
+                                },
+                                itemBuilder: (context) => [
+                                  const PopupMenuItem(
+                                    value: 'Activate',
+                                    child: Text('Activate'),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'Edit',
+                                    child: Text('Edit'),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'Delete',
+                                    child: Text('Delete'),
+                                  ),
+                                ],
+                              ),
+                              // trailing: Row(
+                              //   mainAxisSize: MainAxisSize.min,
+                              //   children: [
+                              //     IconButton(
+                              //       icon: const Icon(Icons.edit),
+                              //       onPressed: () => showWorkspaceForm(
+                              //         context,
+                              //         workspace: workspace,
+                              //       ),
+                              //     ),
+                              //     IconButton(
+                              //       icon: const Icon(Icons.delete),
+                              //       onPressed: () =>
+                              //           deleteWorkspace(context, workspace.id),
+                              //     ),
+                              //   ],
+                              // ),
+                            );
+                          },
+                        );
+                      },
+                    ),
                 error: (message) => Center(child: Text('Error: $message')),
               );
             },

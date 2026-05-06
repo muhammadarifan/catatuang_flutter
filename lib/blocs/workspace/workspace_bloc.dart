@@ -7,7 +7,8 @@ import 'package:catatuang_flutter/repositories/workspace_repository.dart';
 class WorkspaceBloc extends Bloc<WorkspaceEvent, WorkspaceState> {
   final WorkspaceRepository workspaceRepository;
 
-  WorkspaceBloc(this.workspaceRepository) : super(const WorkspaceState.initial()) {
+  WorkspaceBloc(this.workspaceRepository)
+    : super(const WorkspaceState.initial()) {
     on<WorkspaceEvent>((event, emit) async {
       await event.when(
         create: (workspace) => _onCreate(workspace, emit),
@@ -18,7 +19,10 @@ class WorkspaceBloc extends Bloc<WorkspaceEvent, WorkspaceState> {
     });
   }
 
-  Future<void> _onCreate(Workspace workspace, Emitter<WorkspaceState> emit) async {
+  Future<void> _onCreate(
+    Workspace workspace,
+    Emitter<WorkspaceState> emit,
+  ) async {
     emit(const WorkspaceState.loading());
     try {
       await workspaceRepository.create(workspace);
@@ -29,7 +33,11 @@ class WorkspaceBloc extends Bloc<WorkspaceEvent, WorkspaceState> {
     }
   }
 
-  Future<void> _onUpdate(String id, Workspace workspace, Emitter<WorkspaceState> emit) async {
+  Future<void> _onUpdate(
+    String id,
+    Workspace workspace,
+    Emitter<WorkspaceState> emit,
+  ) async {
     emit(const WorkspaceState.loading());
     try {
       await workspaceRepository.update(id, workspace);

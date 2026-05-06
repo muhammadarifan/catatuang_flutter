@@ -7,7 +7,7 @@ import '../screens/register_screen.dart';
 import '../screens/workspace_screen.dart';
 import '../screens/wallets_screen.dart';
 import '../screens/transactions_screen.dart';
-import '../screens/users_screen.dart';
+import '../screens/members_screen.dart';
 import '../screens/main_screen.dart';
 
 class AppRouter {
@@ -34,14 +34,8 @@ class AppRouter {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/',
-        redirect: (context, state) => '/main/home',
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/', redirect: (context, state) => '/main/home'),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
@@ -66,8 +60,8 @@ class AppRouter {
             builder: (context, state) => const TransactionsScreen(),
           ),
           GoRoute(
-            path: '/main/users',
-            builder: (context, state) => const UsersScreen(),
+            path: '/main/members',
+            builder: (context, state) => const MembersScreen(),
           ),
         ],
       ),
