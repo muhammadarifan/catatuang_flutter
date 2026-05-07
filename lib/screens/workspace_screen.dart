@@ -60,7 +60,9 @@ class WorkspaceScreen extends StatelessWidget {
       ],
       child: BlocListener<WorkspaceBloc, WorkspaceState>(
         listener: (context, state) {
-          state.whenOrNull(success: (_) => context.pop());
+          state.whenOrNull(
+            success: (_) => (context.canPop()) ? context.pop() : null,
+          );
         },
         child: Scaffold(
           appBar: AppBar(title: const Text('Workspaces')),

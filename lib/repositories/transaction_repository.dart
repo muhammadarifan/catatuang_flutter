@@ -15,7 +15,6 @@ class TransactionRepository {
     final data = transaction
         .copyWith(workspaceId: activeWorkspace ?? '')
         .toJson();
-    print(data);
     final record = await pb.collection('transactions').create(body: data);
     return Transaction.fromJson(record.toJson());
   }

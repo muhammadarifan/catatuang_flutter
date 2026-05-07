@@ -1,35 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/auth/auth_state.dart';
 import '../blocs/auth/auth_event.dart';
 
-class RegisterScreen extends StatefulWidget {
+class RegisterScreen extends HookWidget {
   const RegisterScreen({super.key});
 
-  @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
-}
-
-class _RegisterScreenState extends State<RegisterScreen> {
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
-
-  void _register() {
-    if (_passwordController.text != _confirmPasswordController.text) {
+  void _register(
+    BuildContext context, {
+    required String name,
+    required String email,
+    required String password,
+    required String confirmPassword,
+  }) {
+    if (password != confirmPassword) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Passwords do not match')));
@@ -38,16 +26,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     final authBloc = context.read<AuthBloc>();
     authBloc.add(
-      AuthEvent.register(
-        email: _emailController.text,
-        password: _passwordController.text,
-        name: _nameController.text,
-      ),
+      AuthEvent.register(email: email, password: password, name: name),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final nameController = useTextEditingController();
+    final emailController = useTextEditingController();
+    final passwordController = useTextEditingController();
+    final confirmPasswordController = useTextEditingController();
+
     return BlocProvider.value(
       value: GetIt.I<AuthBloc>(),
       child: BlocListener<AuthBloc, AuthState>(
@@ -81,7 +70,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     TextField(
-                      controller: _nameController,
+                      controller: nameController,
                       decoration: const InputDecoration(
                         labelText: 'Name',
                         border: OutlineInputBorder(),
@@ -89,7 +78,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextField(
-                      controller: _emailController,
+                      controller: emailController,
                       decoration: const InputDecoration(
                         labelText: 'Email',
                         border: OutlineInputBorder(),
@@ -98,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextField(
-                      controller: _passwordController,
+                      controller: passwordController,
                       decoration: const InputDecoration(
                         labelText: 'Password',
                         border: OutlineInputBorder(),
@@ -107,7 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextField(
-                      controller: _confirmPasswordController,
+                      controller: confirmPasswordController,
                       decoration: const InputDecoration(
                         labelText: 'Confirm Password',
                         border: OutlineInputBorder(),
@@ -117,11 +106,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: isLoading ? null : _register,
-                        child: isLoading
-                            ? const CircularProgressIndicator()
-                            : const Text('Register'),
+                      child: BlocBuilder<AuthBloc, AuthState>(
+                        builder: (context, state) {
+                          return ElevatedButton(
+                            onPressed: () => isLoading
+                                ? null
+                                : _register(
+                                    context,
+                                    name: nameController.text,
+                                    email: emailController.text,
+                                    password: passwordController.text,
+                                    confirmPassword:
+                                        confirmPasswordController.text,
+                                  ),
+                            child: isLoading
+                                ? const CircularProgressIndicator()
+                                : const Text('Register'),
+                          );
+                        },
                       ),
                     ),
                     TextButton(

@@ -53,7 +53,9 @@ class TransactionsScreen extends StatelessWidget {
       child: BlocListener<TransactionBloc, TransactionState>(
         listener: (context, state) {
           // Close bottom sheet on success
-          state.whenOrNull(success: (_) => context.pop());
+          state.whenOrNull(
+            success: (_) => (context.canPop()) ? context.pop() : null,
+          );
         },
         child: Scaffold(
           appBar: AppBar(title: const Text('Transactions')),
@@ -70,7 +72,6 @@ class TransactionsScreen extends StatelessWidget {
                       'dd MMM yyyy',
                     ).format(transaction.created);
                     return ListTile(
-                      dense: true,
                       title: Row(
                         spacing: 4,
                         children: [
@@ -91,23 +92,23 @@ class TransactionsScreen extends StatelessWidget {
                         ],
                       ),
                       subtitle: Text('Note: ${transaction.note}, Date: $date'),
-                      trailing: Row(
-                        mainAxisSize: .min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.edit),
-                            onPressed: () => showTransactionForm(
-                              context,
-                              transaction: transaction,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete),
-                            onPressed: () =>
-                                deleteTransaction(context, transaction.id),
-                          ),
-                        ],
-                      ),
+                      // trailing: Row(
+                      //   mainAxisSize: .min,
+                      //   children: [
+                      //     IconButton(
+                      //       icon: const Icon(Icons.edit),
+                      //       onPressed: () => showTransactionForm(
+                      //         context,
+                      //         transaction: transaction,
+                      //       ),
+                      //     ),
+                      //     IconButton(
+                      //       icon: const Icon(Icons.delete),
+                      //       onPressed: () =>
+                      //           deleteTransaction(context, transaction.id),
+                      //     ),
+                      //   ],
+                      // ),
                     );
                   },
                 ),

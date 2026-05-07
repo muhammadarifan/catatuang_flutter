@@ -6,17 +6,28 @@ import 'package:catatuang_flutter/blocs/wallet/wallet_event.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_state.dart';
 import 'package:catatuang_flutter/models/wallet/wallet.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
-class WalletsScreen extends StatelessWidget {
+class WalletsScreen extends HookWidget {
   const WalletsScreen({super.key});
 
-  void showWalletForm(BuildContext context, {Wallet? wallet}) {
-    showBottomSheet(
+  void showWalletForm(
+    BuildContext context,
+    ValueNotifier<bool> isBottomSheetOpen, {
+    Wallet? wallet,
+  }) {
+    final controller = showBottomSheet(
       context: context,
       enableDrag: true,
       builder: (context) => WalletForm(wallet: wallet),
     );
+
+    isBottomSheetOpen.value = true;
+
+    controller.closed.then((_) {
+      isBottomSheetOpen.value = false;
+    });
   }
 
   void deleteWallet(BuildContext context, String id) {
@@ -44,12 +55,23 @@ class WalletsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isBottomSheetOpen = useState(false);
+
+    final walletBloc = useMemoized(() => ServiceLocator.getIt<WalletBloc>());
+
+    useEffect(() {
+      walletBloc.add(WalletEvent.getAll());
+      return null;
+    }, []);
+
     return BlocProvider.value(
-      value: ServiceLocator.getIt<WalletBloc>()..add(WalletEvent.getAll()),
+      value: walletBloc,
       child: BlocListener<WalletBloc, WalletState>(
         listener: (context, state) {
           // Close bottom sheet on success
-          state.whenOrNull(success: (_) => context.pop());
+          // state.whenOrNull(
+          //   success: (_) => (context.canPop()) ? context.pop() : null,
+          // );
         },
         child: Scaffold(
           appBar: AppBar(title: const Text('Wallets')),
@@ -76,8 +98,11 @@ class WalletsScreen extends StatelessWidget {
                         children: [
                           IconButton(
                             icon: const Icon(Icons.edit),
-                            onPressed: () =>
-                                showWalletForm(context, wallet: wallet),
+                            onPressed: () => showWalletForm(
+                              context,
+                              isBottomSheetOpen,
+                              wallet: wallet,
+                            ),
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete),
@@ -92,9 +117,19 @@ class WalletsScreen extends StatelessWidget {
               );
             },
           ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => showWalletForm(context),
-            child: const Icon(Icons.add),
+          floatingActionButton: Builder(
+            builder: (context) {
+              return FloatingActionButton.small(
+                onPressed: () {
+                  if (isBottomSheetOpen.value) {
+                    context.pop();
+                  } else {
+                    showWalletForm(context, isBottomSheetOpen);
+                  }
+                },
+                child: Icon(isBottomSheetOpen.value ? Icons.close : Icons.add),
+              );
+            },
           ),
         ),
       ),

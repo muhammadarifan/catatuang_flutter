@@ -25,9 +25,7 @@ class MembersScreen extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Delete Member'),
-        content: const Text(
-          'Are you sure you want to delete this member?',
-        ),
+        content: const Text('Are you sure you want to delete this member?'),
         actions: [
           TextButton(
             onPressed: () => context.pop(),
@@ -48,12 +46,13 @@ class MembersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
-      value: ServiceLocator.getIt<MemberBloc>()
-        ..add(MemberEvent.getAll()),
+      value: ServiceLocator.getIt<MemberBloc>()..add(MemberEvent.getAll()),
       child: BlocListener<MemberBloc, MemberState>(
         listener: (context, state) {
           // Close bottom sheet on success
-          state.whenOrNull(success: (_) => context.pop());
+          state.whenOrNull(
+            success: (_) => (context.canPop()) ? context.pop() : null,
+          );
         },
         child: Scaffold(
           appBar: AppBar(title: const Text('Members')),
@@ -78,15 +77,12 @@ class MembersScreen extends StatelessWidget {
                         children: [
                           IconButton(
                             icon: const Icon(Icons.edit),
-                            onPressed: () => showMemberForm(
-                              context,
-                              member: member,
-                            ),
+                            onPressed: () =>
+                                showMemberForm(context, member: member),
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete),
-                            onPressed: () =>
-                                deleteMember(context, member.id),
+                            onPressed: () => deleteMember(context, member.id),
                           ),
                         ],
                       ),

@@ -23,10 +23,7 @@ class MemberForm extends HookWidget {
     final bloc = context.read<MemberBloc>();
     if (isEditing) {
       return bloc.add(
-        MemberEvent.update(
-          member!.id,
-          member: member!.copyWith(name: name, email: email),
-        ),
+        MemberEvent.update(member!.id, member: member!.copyWith(name: name)),
       );
     } else {
       bloc.add(
@@ -65,15 +62,15 @@ class MemberForm extends HookWidget {
                 border: OutlineInputBorder(),
               ),
             ),
-            TextFormField(
-              controller: emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-              ),
-            ),
             if (!isEditing) ...[
+              TextFormField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  border: OutlineInputBorder(),
+                ),
+              ),
               TextFormField(
                 controller: passwordController,
                 obscureText: true,
