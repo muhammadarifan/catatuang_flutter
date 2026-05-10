@@ -22,13 +22,14 @@ abstract class Transaction with _$Transaction {
 
   factory Transaction.create({
     required String walletId,
+    required String workspaceId,
     required int amount,
     required String type,
     required String note,
   }) => Transaction(
     id: PocketBaseHelper.generateId(),
     walletId: walletId,
-    workspaceId: '',
+    workspaceId: workspaceId,
     amount: amount,
     type: type,
     note: note,

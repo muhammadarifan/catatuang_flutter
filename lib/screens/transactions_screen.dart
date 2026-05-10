@@ -6,18 +6,25 @@ import 'package:catatuang_flutter/blocs/transaction/transaction_event.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-class TransactionsScreen extends StatelessWidget {
+class TransactionsScreen extends HookWidget {
   const TransactionsScreen({super.key});
 
-  void showTransactionForm(BuildContext context, {Transaction? transaction}) {
-    showBottomSheet(
+  void showTransactionForm(BuildContext context, ValueNotifier<bool> isBottomSheetOpen, {Transaction? transaction}) {
+    final controller = showBottomSheet(
       context: context,
       enableDrag: true,
       builder: (context) => TransactionForm(transaction: transaction),
     );
+
+    isBottomSheetOpen.value = true;
+
+    controller.closed.then((_) {
+      isBottomSheetOpen.value = false;
+    });
   }
 
   void deleteTransaction(BuildContext context, String id) {
@@ -47,24 +54,25 @@ class TransactionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isBottomSheetOpen = useState(false);
+
+    final transactionBloc = useMemoized(() => ServiceLocator.getIt<TransactionBloc>());
+
+    useEffect(() {
+      transactionBloc.add(TransactionEvent.getAll());
+      return null;
+    }, []);
+
     return BlocProvider.value(
-      value: ServiceLocator.getIt<TransactionBloc>()
-        ..add(TransactionEvent.getAll()),
-      child: BlocListener<TransactionBloc, TransactionState>(
-        listener: (context, state) {
-          // Close bottom sheet on success
-          state.whenOrNull(
-            success: (_) => (context.canPop()) ? context.pop() : null,
-          );
-        },
-        child: Scaffold(
-          appBar: AppBar(title: const Text('Transactions')),
-          body: BlocBuilder<TransactionBloc, TransactionState>(
-            builder: (context, state) {
-              return state.when(
-                initial: () => const Center(child: Text('Initializing...')),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                success: (transactions) => ListView.builder(
+      value: transactionBloc,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Transactions')),
+        body: BlocBuilder<TransactionBloc, TransactionState>(
+          builder: (context, state) {
+            return state.when(
+              initial: () => const Center(child: Text('Initializing...')),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              success: (transactions) => ListView.builder(
                   itemCount: transactions.length,
                   itemBuilder: (context, index) {
                     final transaction = transactions[index];
@@ -116,12 +124,21 @@ class TransactionsScreen extends StatelessWidget {
               );
             },
           ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => showTransactionForm(context),
-            child: const Icon(Icons.add),
+          floatingActionButton: Builder(
+            builder: (context) {
+              return FloatingActionButton.small(
+                onPressed: () {
+                  if (isBottomSheetOpen.value) {
+                    context.pop();
+                  } else {
+                    showTransactionForm(context, isBottomSheetOpen);
+                  }
+                },
+                child: Icon(isBottomSheetOpen.value ? Icons.close : Icons.add),
+              );
+            },
           ),
         ),
-      ),
     );
   }
 }

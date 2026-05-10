@@ -9,17 +9,24 @@ import 'package:catatuang_flutter/blocs/active_workspace/active_workspace_event.
 import 'package:catatuang_flutter/blocs/active_workspace/active_workspace_state.dart';
 import 'package:catatuang_flutter/models/workspace/workspace.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
-class WorkspaceScreen extends StatelessWidget {
+class WorkspaceScreen extends HookWidget {
   const WorkspaceScreen({super.key});
 
-  void showWorkspaceForm(BuildContext context, {Workspace? workspace}) {
-    showBottomSheet(
+  void showWorkspaceForm(BuildContext context, ValueNotifier<bool> isBottomSheetOpen, {Workspace? workspace}) {
+    final controller = showBottomSheet(
       context: context,
       enableDrag: true,
       builder: (context) => WorkspaceForm(workspace: workspace),
     );
+
+    isBottomSheetOpen.value = true;
+
+    controller.closed.then((_) {
+      isBottomSheetOpen.value = false;
+    });
   }
 
   void deleteWorkspace(BuildContext context, String id) {
@@ -47,34 +54,33 @@ class WorkspaceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isBottomSheetOpen = useState(false);
+
+    final workspaceBloc = useMemoized(() => ServiceLocator.getIt<WorkspaceBloc>());
+    final activeWorkspaceBloc = useMemoized(() => ServiceLocator.getIt<ActiveWorkspaceBloc>());
+
+    useEffect(() {
+      workspaceBloc.add(WorkspaceEvent.getAll());
+      activeWorkspaceBloc.add(ActiveWorkspaceEvent.getActive());
+      return null;
+    }, []);
+
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(
-          value: ServiceLocator.getIt<WorkspaceBloc>()
-            ..add(WorkspaceEvent.getAll()),
-        ),
-        BlocProvider.value(
-          value: ServiceLocator.getIt<ActiveWorkspaceBloc>()
-            ..add(ActiveWorkspaceEvent.getActive()),
-        ),
+        BlocProvider.value(value: workspaceBloc),
+        BlocProvider.value(value: activeWorkspaceBloc),
       ],
-      child: BlocListener<WorkspaceBloc, WorkspaceState>(
-        listener: (context, state) {
-          state.whenOrNull(
-            success: (_) => (context.canPop()) ? context.pop() : null,
-          );
-        },
-        child: Scaffold(
-          appBar: AppBar(title: const Text('Workspaces')),
-          body: BlocBuilder<WorkspaceBloc, WorkspaceState>(
-            builder: (context, workspaceState) {
-              return workspaceState.when(
-                initial: () => const Center(child: Text('Initializing...')),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                success: (workspaces) =>
-                    BlocBuilder<ActiveWorkspaceBloc, ActiveWorkspaceState>(
-                      builder: (context, activeState) {
-                        return ListView.builder(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Workspaces')),
+        body: BlocBuilder<WorkspaceBloc, WorkspaceState>(
+          builder: (context, workspaceState) {
+            return workspaceState.when(
+              initial: () => const Center(child: Text('Initializing...')),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              success: (workspaces) =>
+                  BlocBuilder<ActiveWorkspaceBloc, ActiveWorkspaceState>(
+                    builder: (context, activeState) {
+                      return ListView.builder(
                           itemCount: workspaces.length,
                           itemBuilder: (context, index) {
                             final workspace = workspaces[index];
@@ -103,14 +109,13 @@ class WorkspaceScreen extends StatelessWidget {
                                         workspace.id,
                                       ),
                                     );
-                                  } else if (value == 'Edit') {
-                                    showWorkspaceForm(
-                                      context,
-                                      workspace: workspace,
-                                    );
-                                  } else if (value == 'Delete') {
-                                    deleteWorkspace(context, workspace.id);
-                                  }
+                                   } else if (value == 'Edit') {
+                                     showWorkspaceForm(
+                                       context,
+                                       isBottomSheetOpen,
+                                       workspace: workspace,
+                                     );
+                                   }
                                 },
                                 itemBuilder: (context) => [
                                   const PopupMenuItem(
@@ -153,12 +158,21 @@ class WorkspaceScreen extends StatelessWidget {
               );
             },
           ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => showWorkspaceForm(context),
-            child: const Icon(Icons.add),
+          floatingActionButton: Builder(
+            builder: (context) {
+              return FloatingActionButton.small(
+                onPressed: () {
+                  if (isBottomSheetOpen.value) {
+                    context.pop();
+                  } else {
+                    showWorkspaceForm(context, isBottomSheetOpen);
+                  }
+                },
+                child: Icon(isBottomSheetOpen.value ? Icons.close : Icons.add),
+              );
+            },
           ),
         ),
-      ),
     );
   }
 }

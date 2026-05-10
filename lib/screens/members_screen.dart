@@ -6,18 +6,25 @@ import 'package:catatuang_flutter/blocs/member/member_event.dart';
 import 'package:catatuang_flutter/blocs/member/member_state.dart';
 import 'package:catatuang_flutter/models/member/member.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-class MembersScreen extends StatelessWidget {
+class MembersScreen extends HookWidget {
   const MembersScreen({super.key});
 
-  void showMemberForm(BuildContext context, {Member? member}) {
-    showBottomSheet(
+  void showMemberForm(BuildContext context, ValueNotifier<bool> isBottomSheetOpen, {Member? member}) {
+    final controller = showBottomSheet(
       context: context,
       enableDrag: true,
       builder: (context) => MemberForm(member: member),
     );
+
+    isBottomSheetOpen.value = true;
+
+    controller.closed.then((_) {
+      isBottomSheetOpen.value = false;
+    });
   }
 
   void deleteMember(BuildContext context, String id) {
@@ -45,23 +52,25 @@ class MembersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isBottomSheetOpen = useState(false);
+
+    final memberBloc = useMemoized(() => ServiceLocator.getIt<MemberBloc>());
+
+    useEffect(() {
+      memberBloc.add(MemberEvent.getAll());
+      return null;
+    }, []);
+
     return BlocProvider.value(
-      value: ServiceLocator.getIt<MemberBloc>()..add(MemberEvent.getAll()),
-      child: BlocListener<MemberBloc, MemberState>(
-        listener: (context, state) {
-          // Close bottom sheet on success
-          state.whenOrNull(
-            success: (_) => (context.canPop()) ? context.pop() : null,
-          );
-        },
-        child: Scaffold(
-          appBar: AppBar(title: const Text('Members')),
-          body: BlocBuilder<MemberBloc, MemberState>(
-            builder: (context, state) {
-              return state.when(
-                initial: () => const Center(child: Text('Initializing...')),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                success: (members) => ListView.builder(
+      value: memberBloc,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Members')),
+        body: BlocBuilder<MemberBloc, MemberState>(
+          builder: (context, state) {
+            return state.when(
+              initial: () => const Center(child: Text('Initializing...')),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              success: (members) => ListView.builder(
                   itemCount: members.length,
                   itemBuilder: (context, index) {
                     final member = members[index];
@@ -78,7 +87,7 @@ class MembersScreen extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.edit),
                             onPressed: () =>
-                                showMemberForm(context, member: member),
+                                showMemberForm(context, isBottomSheetOpen, member: member),
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete),
@@ -93,12 +102,21 @@ class MembersScreen extends StatelessWidget {
               );
             },
           ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => showMemberForm(context),
-            child: const Icon(Icons.add),
+          floatingActionButton: Builder(
+            builder: (context) {
+              return FloatingActionButton.small(
+                onPressed: () {
+                  if (isBottomSheetOpen.value) {
+                    context.pop();
+                  } else {
+                    showMemberForm(context, isBottomSheetOpen);
+                  }
+                },
+                child: Icon(isBottomSheetOpen.value ? Icons.close : Icons.add),
+              );
+            },
           ),
         ),
-      ),
     );
   }
 }

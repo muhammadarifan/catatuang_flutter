@@ -4,6 +4,9 @@ import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_bloc.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_event.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_state.dart';
+import 'package:catatuang_flutter/blocs/workspace/workspace_bloc.dart';
+import 'package:catatuang_flutter/blocs/workspace/workspace_event.dart';
+import 'package:catatuang_flutter/blocs/workspace/workspace_state.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +25,7 @@ class TransactionForm extends HookWidget {
     required int amount,
     required String type,
     required String walletId,
+    required String workspaceId,
     required String note,
   }) {
     final bloc = context.read<TransactionBloc>();
@@ -33,6 +37,7 @@ class TransactionForm extends HookWidget {
             amount: amount,
             type: type,
             walletId: walletId,
+            workspaceId: workspaceId,
             note: note,
           ),
         ),
@@ -42,6 +47,7 @@ class TransactionForm extends HookWidget {
         TransactionEvent.create(
           Transaction.create(
             walletId: walletId,
+            workspaceId: workspaceId,
             amount: amount,
             type: type,
             note: note,
@@ -59,12 +65,16 @@ class TransactionForm extends HookWidget {
     final noteController = useTextEditingController(text: transaction?.note);
     final typeState = useMemoized(() => ValueNotifier(transaction?.type));
     final walletState = useMemoized(() => ValueNotifier(transaction?.walletId));
+    final workspaceState = useMemoized(() => ValueNotifier(transaction?.workspaceId));
 
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: GetIt.I<TransactionBloc>()),
         BlocProvider.value(
           value: GetIt.I<WalletBloc>()..add(WalletEvent.getAll()),
+        ),
+        BlocProvider.value(
+          value: GetIt.I<WorkspaceBloc>()..add(WorkspaceEvent.getAll()),
         ),
       ],
       child: Container(
@@ -98,6 +108,44 @@ class TransactionForm extends HookWidget {
                 labelText: 'Type',
                 border: OutlineInputBorder(),
               ),
+            ),
+            const SizedBox(height: 16),
+            BlocBuilder<WorkspaceBloc, WorkspaceState>(
+              builder: (context, state) {
+                // 1. Extract the items first
+                final List<DropdownMenuItem<String>>
+                dropdownItems = state.maybeWhen(
+                  success: (workspaces) => workspaces
+                      .map(
+                        (workspace) => DropdownMenuItem(
+                          value: workspace.id,
+                          child: Text(workspace.name),
+                        ),
+                      )
+                      .toList(),
+                  orElse: () => [
+                    const DropdownMenuItem(
+                      value: '',
+                      child: Text('Loading...'),
+                    ),
+                  ],
+                );
+
+                return DropdownButtonFormField<String>(
+                  // Use value instead of initialValue for better control with BLoC
+                  initialValue: workspaceState.value,
+                  onChanged: (value) {
+                    if (value != null) {
+                      workspaceState.value = value;
+                    }
+                  },
+                  items: dropdownItems,
+                  decoration: const InputDecoration(
+                    labelText: 'Workspace',
+                    border: OutlineInputBorder(),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 16),
             BlocBuilder<WalletBloc, WalletState>(
@@ -158,6 +206,7 @@ class TransactionForm extends HookWidget {
                       amount: amount,
                       type: typeState.value!,
                       walletId: walletState.value!,
+                      workspaceId: workspaceState.value!,
                       note: noteController.text,
                     );
                   },

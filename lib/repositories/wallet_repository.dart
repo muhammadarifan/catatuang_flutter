@@ -13,7 +13,7 @@ class WalletRepository {
     final activeWorkspace = await FlutterSecureStorage().read(
       key: Constant.activeWorkspaceId,
     );
-    final data = wallet.copyWith(workspaceId: activeWorkspace ?? '').toJson();
+    final data = wallet.copyWith(workspaceId: wallet.workspaceId.isNotEmpty ? wallet.workspaceId : activeWorkspace ?? '').toJson();
     final record = await pb.collection('wallets').create(body: data);
     return Wallet.fromJson(record.toJson());
   }

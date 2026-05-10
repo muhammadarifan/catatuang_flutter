@@ -13,7 +13,7 @@ class TransactionRepository {
       key: Constant.activeWorkspaceId,
     );
     final data = transaction
-        .copyWith(workspaceId: activeWorkspace ?? '')
+        .copyWith(workspaceId: transaction.workspaceId.isNotEmpty ? transaction.workspaceId : activeWorkspace ?? '')
         .toJson();
     final record = await pb.collection('transactions').create(body: data);
     return Transaction.fromJson(record.toJson());
