@@ -88,7 +88,7 @@ class WorkspaceForm extends HookWidget {
                     Expanded(
                       child: SizedBox(
                         height: 48,
-                        child: ElevatedButton(
+                        child: OutlinedButton(
                           onPressed: () =>
                               save(context, name: nameController.text),
                           child: Text(isEditing ? 'Update' : 'Create'),

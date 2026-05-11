@@ -195,6 +195,7 @@ class TransactionForm extends HookWidget {
             BlocBuilder<TransactionBloc, TransactionState>(
               builder: (context, state) {
                 return Row(
+                  spacing: 8,
                   children: [
                     SizedBox(
                       height: 48,
@@ -207,7 +208,7 @@ class TransactionForm extends HookWidget {
                     Expanded(
                       child: SizedBox(
                         height: 48,
-                        child: ElevatedButton(
+                        child: OutlinedButton(
                           onPressed: () {
                             final amount = int.tryParse(amountController.text);
                             if (amount == null) return;
