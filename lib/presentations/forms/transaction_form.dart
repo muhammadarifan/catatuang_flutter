@@ -4,15 +4,14 @@ import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_bloc.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_event.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_state.dart';
-import 'package:catatuang_flutter/blocs/workspace/workspace_bloc.dart';
-import 'package:catatuang_flutter/blocs/workspace/workspace_event.dart';
-import 'package:catatuang_flutter/blocs/workspace/workspace_state.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
+import 'package:catatuang_flutter/models/wallet/wallet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 
 class TransactionForm extends HookWidget {
   const TransactionForm({super.key, this.transaction});
@@ -57,25 +56,55 @@ class TransactionForm extends HookWidget {
     }
   }
 
+  void deleteTransaction(BuildContext context, String id) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Delete Transaction'),
+        content: const Text(
+          'Are you sure you want to delete this transaction?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => context.pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              context.read<TransactionBloc>().add(TransactionEvent.delete(id));
+              context.pop();
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final transactionBloc = useMemoized(() => GetIt.I<TransactionBloc>());
+    final walletBloc = useMemoized(() => GetIt.I<WalletBloc>());
     final amountController = useTextEditingController(
       text: transaction?.amount.toString(),
     );
     final noteController = useTextEditingController(text: transaction?.note);
     final typeState = useMemoized(() => ValueNotifier(transaction?.type));
     final walletState = useMemoized(() => ValueNotifier(transaction?.walletId));
-    final workspaceState = useMemoized(() => ValueNotifier(transaction?.workspaceId));
+    final workspaceState = useMemoized(
+      () => ValueNotifier(transaction?.workspaceId),
+    );
+
+    useEffect(() {
+      walletBloc.add(WalletEvent.getAll());
+
+      return null;
+    }, []);
 
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: GetIt.I<TransactionBloc>()),
-        BlocProvider.value(
-          value: GetIt.I<WalletBloc>()..add(WalletEvent.getAll()),
-        ),
-        BlocProvider.value(
-          value: GetIt.I<WorkspaceBloc>()..add(WorkspaceEvent.getAll()),
-        ),
+        BlocProvider.value(value: transactionBloc),
+        BlocProvider.value(value: walletBloc),
       ],
       child: Container(
         padding: const .all(16.0),
@@ -110,72 +139,40 @@ class TransactionForm extends HookWidget {
               ),
             ),
             const SizedBox(height: 16),
-            BlocBuilder<WorkspaceBloc, WorkspaceState>(
-              builder: (context, state) {
-                // 1. Extract the items first
-                final List<DropdownMenuItem<String>>
-                dropdownItems = state.maybeWhen(
-                  success: (workspaces) => workspaces
-                      .map(
-                        (workspace) => DropdownMenuItem(
-                          value: workspace.id,
-                          child: Text(workspace.name),
-                        ),
-                      )
-                      .toList(),
-                  orElse: () => [
-                    const DropdownMenuItem(
-                      value: '',
-                      child: Text('Loading...'),
-                    ),
-                  ],
-                );
-
-                return DropdownButtonFormField<String>(
-                  // Use value instead of initialValue for better control with BLoC
-                  initialValue: workspaceState.value,
-                  onChanged: (value) {
-                    if (value != null) {
-                      workspaceState.value = value;
-                    }
-                  },
-                  items: dropdownItems,
-                  decoration: const InputDecoration(
-                    labelText: 'Workspace',
-                    border: OutlineInputBorder(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
             BlocBuilder<WalletBloc, WalletState>(
               builder: (context, state) {
                 // 1. Extract the items first
-                final List<DropdownMenuItem<String>>
-                dropdownItems = state.maybeWhen(
-                  success: (wallets) => wallets
-                      .map(
-                        (wallet) => DropdownMenuItem(
-                          value: wallet.id,
-                          child: Text(wallet.name),
+                var wallets = <Wallet>[];
+                final List<DropdownMenuItem<String>> dropdownItems = state
+                    .maybeWhen(
+                      success: (state) {
+                        wallets = state;
+                        return wallets
+                            .map(
+                              (wallet) => DropdownMenuItem(
+                                value: wallet.id,
+                                child: Text(wallet.name),
+                              ),
+                            )
+                            .toList();
+                      },
+                      orElse: () => [
+                        DropdownMenuItem(
+                          value: walletState.value,
+                          child: Text('Loading...'),
                         ),
-                      )
-                      .toList(),
-                  orElse: () => [
-                    const DropdownMenuItem(
-                      value:
-                          '', // Make sure this matches your default state value if possible
-                      child: Text('Loading...'),
-                    ),
-                  ],
-                );
+                      ],
+                    );
 
                 return DropdownButtonFormField<String>(
-                  // Use value instead of initialValue for better control with BLoC
                   initialValue: walletState.value,
                   onChanged: (value) {
                     if (value != null) {
+                      final selectedWallet = wallets.firstWhere(
+                        (wallet) => wallet.id == value,
+                      );
                       walletState.value = value;
+                      workspaceState.value = selectedWallet.workspaceId;
                     }
                   },
                   items: dropdownItems,
@@ -197,20 +194,37 @@ class TransactionForm extends HookWidget {
             const SizedBox(height: 16),
             BlocBuilder<TransactionBloc, TransactionState>(
               builder: (context, state) {
-                return ElevatedButton(
-                  onPressed: () {
-                    final amount = int.tryParse(amountController.text);
-                    if (amount == null) return;
-                    save(
-                      context,
-                      amount: amount,
-                      type: typeState.value!,
-                      walletId: walletState.value!,
-                      workspaceId: workspaceState.value!,
-                      note: noteController.text,
-                    );
-                  },
-                  child: Text(isEditing ? 'Update' : 'Create'),
+                return Row(
+                  children: [
+                    SizedBox(
+                      height: 48,
+                      child: FilledButton(
+                        onPressed: () =>
+                            deleteTransaction(context, transaction!.id),
+                        child: Text('Delete'),
+                      ),
+                    ),
+                    Expanded(
+                      child: SizedBox(
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            final amount = int.tryParse(amountController.text);
+                            if (amount == null) return;
+                            save(
+                              context,
+                              amount: amount,
+                              type: typeState.value!,
+                              walletId: walletState.value!,
+                              workspaceId: workspaceState.value!,
+                              note: noteController.text,
+                            );
+                          },
+                          child: Text(isEditing ? 'Update' : 'Create'),
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),

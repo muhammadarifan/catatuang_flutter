@@ -23,11 +23,12 @@ abstract class Wallet with _$Wallet {
 
   factory Wallet.fromJson(Map<String, dynamic> json) => _$WalletFromJson(json);
 
-  factory Wallet.create({required String name}) => Wallet(
-    id: PocketBaseHelper.generateId(),
-    name: name,
-    workspaceId: '',
-    created: DateTime.now(),
-    updated: DateTime.now(),
-  );
+  factory Wallet.create({required String name, required String workspaceId}) =>
+      Wallet(
+        id: PocketBaseHelper.generateId(),
+        name: name,
+        workspaceId: workspaceId,
+        created: DateTime.now(),
+        updated: DateTime.now(),
+      );
 }

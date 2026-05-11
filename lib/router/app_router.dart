@@ -1,14 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:get_it/get_it.dart';
-import '../screens/home_screen.dart';
-import '../screens/login_screen.dart';
-import '../screens/register_screen.dart';
-import '../screens/workspace_screen.dart';
-import '../screens/wallets_screen.dart';
-import '../screens/transactions_screen.dart';
-import '../screens/members_screen.dart';
-import '../screens/main_screen.dart';
+import '../presentations/screens/home_screen.dart';
+import '../presentations/screens/login_screen.dart';
+import '../presentations/screens/register_screen.dart';
+import '../presentations/screens/workspace_screen.dart';
+import '../presentations/screens/wallets_screen.dart';
+import '../presentations/screens/transactions_screen.dart';
+import '../presentations/screens/members_screen.dart';
+import '../presentations/screens/main_screen.dart';
 
 class AppRouter {
   static final PocketBase _pb = GetIt.I<PocketBase>();

@@ -1,4 +1,4 @@
-import 'package:catatuang_flutter/forms/member_form.dart';
+import 'package:catatuang_flutter/presentations/forms/member_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:catatuang_flutter/blocs/member/member_bloc.dart';
@@ -13,7 +13,11 @@ import 'package:intl/intl.dart';
 class MembersScreen extends HookWidget {
   const MembersScreen({super.key});
 
-  void showMemberForm(BuildContext context, ValueNotifier<bool> isBottomSheetOpen, {Member? member}) {
+  void showMemberForm(
+    BuildContext context,
+    ValueNotifier<bool> isBottomSheetOpen, {
+    Member? member,
+  }) {
     final controller = showBottomSheet(
       context: context,
       enableDrag: true,
@@ -71,52 +75,53 @@ class MembersScreen extends HookWidget {
               initial: () => const Center(child: Text('Initializing...')),
               loading: () => const Center(child: CircularProgressIndicator()),
               success: (members) => ListView.builder(
-                  itemCount: members.length,
-                  itemBuilder: (context, index) {
-                    final member = members[index];
-                    final date = DateFormat(
-                      'dd MMM yyyy',
-                    ).format(member.created);
-                    return ListTile(
-                      dense: true,
-                      title: Text(member.name),
-                      subtitle: Text('Email: ${member.email}, Date: $date'),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.edit),
-                            onPressed: () =>
-                                showMemberForm(context, isBottomSheetOpen, member: member),
+                itemCount: members.length,
+                itemBuilder: (context, index) {
+                  final member = members[index];
+                  final date = DateFormat('dd MMM yyyy').format(member.created);
+                  return ListTile(
+                    dense: true,
+                    title: Text(member.name),
+                    subtitle: Text('Email: ${member.email}, Date: $date'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit),
+                          onPressed: () => showMemberForm(
+                            context,
+                            isBottomSheetOpen,
+                            member: member,
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.delete),
-                            onPressed: () => deleteMember(context, member.id),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                error: (message) => Center(child: Text('Error: $message')),
-              );
-            },
-          ),
-          floatingActionButton: Builder(
-            builder: (context) {
-              return FloatingActionButton.small(
-                onPressed: () {
-                  if (isBottomSheetOpen.value) {
-                    context.pop();
-                  } else {
-                    showMemberForm(context, isBottomSheetOpen);
-                  }
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete),
+                          onPressed: () => deleteMember(context, member.id),
+                        ),
+                      ],
+                    ),
+                  );
                 },
-                child: Icon(isBottomSheetOpen.value ? Icons.close : Icons.add),
-              );
-            },
-          ),
+              ),
+              error: (message) => Center(child: Text('Error: $message')),
+            );
+          },
         ),
+        floatingActionButton: Builder(
+          builder: (context) {
+            return FloatingActionButton.small(
+              onPressed: () {
+                if (isBottomSheetOpen.value) {
+                  context.pop();
+                } else {
+                  showMemberForm(context, isBottomSheetOpen);
+                }
+              },
+              child: Icon(isBottomSheetOpen.value ? Icons.close : Icons.add),
+            );
+          },
+        ),
+      ),
     );
   }
 }

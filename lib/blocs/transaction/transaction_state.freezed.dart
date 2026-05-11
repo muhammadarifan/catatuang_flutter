@@ -128,12 +128,12 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<Transaction> transactions)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<Transaction> transactions,  int totalAmount)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Success() when success != null:
-return success(_that.transactions);case _Error() when error != null:
+return success(_that.transactions,_that.totalAmount);case _Error() when error != null:
 return error(_that.message);case _:
   return orElse();
 
@@ -152,12 +152,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<Transaction> transactions)  success,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<Transaction> transactions,  int totalAmount)  success,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Loading():
 return loading();case _Success():
-return success(_that.transactions);case _Error():
+return success(_that.transactions,_that.totalAmount);case _Error():
 return error(_that.message);case _:
   throw StateError('Unexpected subclass');
 
@@ -175,12 +175,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<Transaction> transactions)?  success,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<Transaction> transactions,  int totalAmount)?  success,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Success() when success != null:
-return success(_that.transactions);case _Error() when error != null:
+return success(_that.transactions,_that.totalAmount);case _Error() when error != null:
 return error(_that.message);case _:
   return null;
 
@@ -257,7 +257,7 @@ String toString() {
 
 
 class _Success implements TransactionState {
-  const _Success(final  List<Transaction> transactions): _transactions = transactions;
+  const _Success(final  List<Transaction> transactions, this.totalAmount): _transactions = transactions;
   
 
  final  List<Transaction> _transactions;
@@ -267,6 +267,7 @@ class _Success implements TransactionState {
   return EqualUnmodifiableListView(_transactions);
 }
 
+ final  int totalAmount;
 
 /// Create a copy of TransactionState
 /// with the given fields replaced by the non-null parameter values.
@@ -278,16 +279,16 @@ _$SuccessCopyWith<_Success> get copyWith => __$SuccessCopyWithImpl<_Success>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&const DeepCollectionEquality().equals(other._transactions, _transactions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&const DeepCollectionEquality().equals(other._transactions, _transactions)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_transactions));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_transactions),totalAmount);
 
 @override
 String toString() {
-  return 'TransactionState.success(transactions: $transactions)';
+  return 'TransactionState.success(transactions: $transactions, totalAmount: $totalAmount)';
 }
 
 
@@ -298,7 +299,7 @@ abstract mixin class _$SuccessCopyWith<$Res> implements $TransactionStateCopyWit
   factory _$SuccessCopyWith(_Success value, $Res Function(_Success) _then) = __$SuccessCopyWithImpl;
 @useResult
 $Res call({
- List<Transaction> transactions
+ List<Transaction> transactions, int totalAmount
 });
 
 
@@ -315,10 +316,11 @@ class __$SuccessCopyWithImpl<$Res>
 
 /// Create a copy of TransactionState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? transactions = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? transactions = null,Object? totalAmount = null,}) {
   return _then(_Success(
 null == transactions ? _self._transactions : transactions // ignore: cast_nullable_to_non_nullable
-as List<Transaction>,
+as List<Transaction>,null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

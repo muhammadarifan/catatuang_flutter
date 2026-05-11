@@ -1,6 +1,4 @@
-import 'package:catatuang_flutter/constant.dart';
 import 'package:catatuang_flutter/models/wallet_transaction_summary/wallet_transaction_summary.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:catatuang_flutter/models/wallet/wallet.dart';
 
@@ -10,10 +8,7 @@ class WalletRepository {
   WalletRepository(this.pb);
 
   Future<Wallet> create(Wallet wallet) async {
-    final activeWorkspace = await FlutterSecureStorage().read(
-      key: Constant.activeWorkspaceId,
-    );
-    final data = wallet.copyWith(workspaceId: wallet.workspaceId.isNotEmpty ? wallet.workspaceId : activeWorkspace ?? '').toJson();
+    final data = wallet.toJson();
     final record = await pb.collection('wallets').create(body: data);
     return Wallet.fromJson(record.toJson());
   }

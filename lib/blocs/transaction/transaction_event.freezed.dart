@@ -128,13 +128,13 @@ return getAll(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Transaction transaction)?  create,TResult Function( String id,  Transaction transaction)?  update,TResult Function( String id)?  delete,TResult Function()?  getAll,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Transaction transaction)?  create,TResult Function( String id,  Transaction transaction)?  update,TResult Function( String id)?  delete,TResult Function( DateTime? dateFilter)?  getAll,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Create() when create != null:
 return create(_that.transaction);case _Update() when update != null:
 return update(_that.id,_that.transaction);case _Delete() when delete != null:
 return delete(_that.id);case _GetAll() when getAll != null:
-return getAll();case _:
+return getAll(_that.dateFilter);case _:
   return orElse();
 
 }
@@ -152,13 +152,13 @@ return getAll();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Transaction transaction)  create,required TResult Function( String id,  Transaction transaction)  update,required TResult Function( String id)  delete,required TResult Function()  getAll,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Transaction transaction)  create,required TResult Function( String id,  Transaction transaction)  update,required TResult Function( String id)  delete,required TResult Function( DateTime? dateFilter)  getAll,}) {final _that = this;
 switch (_that) {
 case _Create():
 return create(_that.transaction);case _Update():
 return update(_that.id,_that.transaction);case _Delete():
 return delete(_that.id);case _GetAll():
-return getAll();case _:
+return getAll(_that.dateFilter);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -175,13 +175,13 @@ return getAll();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Transaction transaction)?  create,TResult? Function( String id,  Transaction transaction)?  update,TResult? Function( String id)?  delete,TResult? Function()?  getAll,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Transaction transaction)?  create,TResult? Function( String id,  Transaction transaction)?  update,TResult? Function( String id)?  delete,TResult? Function( DateTime? dateFilter)?  getAll,}) {final _that = this;
 switch (_that) {
 case _Create() when create != null:
 return create(_that.transaction);case _Update() when update != null:
 return update(_that.id,_that.transaction);case _Delete() when delete != null:
 return delete(_that.id);case _GetAll() when getAll != null:
-return getAll();case _:
+return getAll(_that.dateFilter);case _:
   return null;
 
 }
@@ -411,32 +411,66 @@ as String,
 
 
 class _GetAll implements TransactionEvent {
-  const _GetAll();
+  const _GetAll({this.dateFilter});
   
 
+ final  DateTime? dateFilter;
 
-
+/// Create a copy of TransactionEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GetAllCopyWith<_GetAll> get copyWith => __$GetAllCopyWithImpl<_GetAll>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GetAll);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GetAll&&(identical(other.dateFilter, dateFilter) || other.dateFilter == dateFilter));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,dateFilter);
 
 @override
 String toString() {
-  return 'TransactionEvent.getAll()';
+  return 'TransactionEvent.getAll(dateFilter: $dateFilter)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class _$GetAllCopyWith<$Res> implements $TransactionEventCopyWith<$Res> {
+  factory _$GetAllCopyWith(_GetAll value, $Res Function(_GetAll) _then) = __$GetAllCopyWithImpl;
+@useResult
+$Res call({
+ DateTime? dateFilter
+});
 
 
+
+
+}
+/// @nodoc
+class __$GetAllCopyWithImpl<$Res>
+    implements _$GetAllCopyWith<$Res> {
+  __$GetAllCopyWithImpl(this._self, this._then);
+
+  final _GetAll _self;
+  final $Res Function(_GetAll) _then;
+
+/// Create a copy of TransactionEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? dateFilter = freezed,}) {
+  return _then(_GetAll(
+dateFilter: freezed == dateFilter ? _self.dateFilter : dateFilter // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
 
 // dart format on

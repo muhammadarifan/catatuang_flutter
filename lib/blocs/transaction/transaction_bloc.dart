@@ -7,6 +7,8 @@ import 'package:catatuang_flutter/repositories/transaction_repository.dart';
 class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   final TransactionRepository transactionRepository;
 
+  DateTime? dateFilter;
+
   TransactionBloc(this.transactionRepository)
     : super(const TransactionState.initial()) {
     on<TransactionEvent>((event, emit) async {
@@ -14,7 +16,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         create: (transaction) => _onCreate(transaction, emit),
         update: (id, transaction) => _onUpdate(id, transaction, emit),
         delete: (id) => _onDelete(id, emit),
-        getAll: () => _onGetAll(emit),
+        getAll: (dateTime) => _onGetAll(dateTime, emit),
       );
     });
   }
@@ -26,8 +28,13 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     emit(const TransactionState.loading());
     try {
       await transactionRepository.create(transaction);
-      final transactions = await transactionRepository.getAll();
-      emit(TransactionState.success(transactions));
+      final transactions = await transactionRepository.getAll(dateFilter);
+      emit(
+        TransactionState.success(
+          transactions,
+          calculatetotalAmount(transactions),
+        ),
+      );
     } catch (e) {
       emit(TransactionState.error(e.toString()));
     }
@@ -41,8 +48,13 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     emit(const TransactionState.loading());
     try {
       await transactionRepository.update(id, transaction);
-      final transactions = await transactionRepository.getAll();
-      emit(TransactionState.success(transactions));
+      final transactions = await transactionRepository.getAll(dateFilter);
+      emit(
+        TransactionState.success(
+          transactions,
+          calculatetotalAmount(transactions),
+        ),
+      );
     } catch (e) {
       emit(TransactionState.error(e.toString()));
     }
@@ -52,20 +64,42 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     emit(const TransactionState.loading());
     try {
       await transactionRepository.delete(id);
-      final transactions = await transactionRepository.getAll();
-      emit(TransactionState.success(transactions));
+      final transactions = await transactionRepository.getAll(dateFilter);
+      emit(
+        TransactionState.success(
+          transactions,
+          calculatetotalAmount(transactions),
+        ),
+      );
     } catch (e) {
       emit(TransactionState.error(e.toString()));
     }
   }
 
-  Future<void> _onGetAll(Emitter<TransactionState> emit) async {
+  Future<void> _onGetAll(
+    DateTime? dateTime,
+    Emitter<TransactionState> emit,
+  ) async {
     emit(const TransactionState.loading());
     try {
-      final transactions = await transactionRepository.getAll();
-      emit(TransactionState.success(transactions));
+      dateFilter = dateTime;
+      final transactions = await transactionRepository.getAll(dateFilter);
+      emit(
+        TransactionState.success(
+          transactions,
+          calculatetotalAmount(transactions),
+        ),
+      );
     } catch (e) {
       emit(TransactionState.error(e.toString()));
     }
+  }
+
+  int calculatetotalAmount(List<Transaction> transactions) {
+    int totalAmount = 0;
+    for (var transaction in transactions) {
+      totalAmount += transaction.amount;
+    }
+    return totalAmount;
   }
 }
