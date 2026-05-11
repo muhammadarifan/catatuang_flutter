@@ -98,7 +98,11 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   int calculatetotalAmount(List<Transaction> transactions) {
     int totalAmount = 0;
     for (var transaction in transactions) {
-      totalAmount += transaction.amount;
+      if (transaction.type == 'in') {
+        totalAmount += transaction.amount;
+      } else {
+        totalAmount -= transaction.amount;
+      }
     }
     return totalAmount;
   }

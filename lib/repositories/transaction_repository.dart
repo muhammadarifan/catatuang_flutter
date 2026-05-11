@@ -1,5 +1,3 @@
-import 'package:catatuang_flutter/constant.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
@@ -47,7 +45,6 @@ class TransactionRepository {
       filter =
           'created >= "${formatter.format(startDateTimeFilter)}" && created <= "${formatter.format(endDateTimeFilter)}"';
     }
-    print(filter);
     final records = await pb
         .collection('transactions')
         .getFullList(filter: filter);

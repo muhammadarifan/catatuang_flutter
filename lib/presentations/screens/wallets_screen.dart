@@ -147,75 +147,58 @@ class WalletsScreen extends HookWidget {
                         final formattedTotalOut = formatter.format(totalOut);
                         final formattedBalance = formatter.format(balance);
 
-                        return ListTile(
-                          title: Text(wallet.name),
-                          subtitle: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: 4,
-                            children: [
-                              Container(
-                                padding: const .symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.green,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  formattedTotalIn,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
+                        return Card(
+                          clipBehavior: .antiAlias,
+                          child: ListTile(
+                            title: Text(wallet.name),
+                            subtitle: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 4,
+                              children: [
+                                Container(
+                                  padding: const .symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    formattedTotalIn,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Container(
-                                padding: const .symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.red,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  formattedTotalOut,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
+                                Container(
+                                  padding: const .symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    formattedTotalOut,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                            trailing: Text(formattedBalance),
+                            onTap: () => showWalletForm(
+                              context,
+                              isBottomSheetOpen,
+                              wallet: wallet,
+                              workspaceId: wallet.workspaceId,
+                            ),
                           ),
-                          trailing: Text(formattedBalance),
-                          onTap: () => showWalletForm(
-                            context,
-                            isBottomSheetOpen,
-                            wallet: wallet,
-                            workspaceId: wallet.workspaceId,
-                          ),
-                          // trailing: Row(
-                          //   mainAxisSize: .min,
-                          //   spacing: 4,
-                          //   children: [
-                          //     IconButton.outlined(
-                          //       icon: const Icon(Icons.edit),
-                          //       onPressed: () => showWalletForm(
-                          //         context,
-                          //         isBottomSheetOpen,
-                          //         workspaceId: wallet.workspaceId,
-                          //         wallet: wallet,
-                          //       ),
-                          //     ),
-                          //     IconButton.outlined(
-                          //       icon: const Icon(Icons.delete),
-                          //       onPressed: () =>
-                          //           deleteWallet(context, wallet.id),
-                          //     ),
-                          //   ],
-                          // ),
                         );
                       },
                     );
@@ -228,7 +211,7 @@ class WalletsScreen extends HookWidget {
         ),
         floatingActionButton: Builder(
           builder: (context) {
-            return FloatingActionButton.small(
+            return FloatingActionButton(
               onPressed: () {
                 if (isBottomSheetOpen.value) {
                   context.pop();

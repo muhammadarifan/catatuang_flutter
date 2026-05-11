@@ -109,7 +109,7 @@ class MembersScreen extends HookWidget {
         ),
         floatingActionButton: Builder(
           builder: (context) {
-            return FloatingActionButton.small(
+            return FloatingActionButton(
               onPressed: () {
                 if (isBottomSheetOpen.value) {
                   context.pop();

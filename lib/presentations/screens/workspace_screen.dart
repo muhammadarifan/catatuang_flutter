@@ -67,13 +67,16 @@ class WorkspaceScreen extends HookWidget {
                   final formattedSummaryAmount = formatter.format(
                     summaryAmount,
                   );
-                  return ListTile(
-                    title: Text(workspace.name),
-                    trailing: Text(formattedSummaryAmount),
-                    onTap: () => showWorkspaceForm(
-                      context,
-                      isBottomSheetOpen,
-                      workspace: workspace,
+                  return Card(
+                    clipBehavior: .antiAlias,
+                    child: ListTile(
+                      title: Text(workspace.name),
+                      trailing: Text(formattedSummaryAmount),
+                      onTap: () => showWorkspaceForm(
+                        context,
+                        isBottomSheetOpen,
+                        workspace: workspace,
+                      ),
                     ),
                   );
                 },
@@ -84,7 +87,7 @@ class WorkspaceScreen extends HookWidget {
         ),
         floatingActionButton: Builder(
           builder: (context) {
-            return FloatingActionButton.small(
+            return FloatingActionButton(
               onPressed: () {
                 if (isBottomSheetOpen.value) {
                   context.pop();

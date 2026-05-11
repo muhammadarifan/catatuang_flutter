@@ -101,29 +101,32 @@ class TransactionsScreen extends HookWidget {
                         final amount = numberFormatter.format(
                           transaction.amount,
                         );
-                        return ListTile(
-                          title: Text(transaction.note),
-                          subtitle: Text(date),
-                          trailing: Container(
-                            padding: const .symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                        return Card(
+                          clipBehavior: .antiAlias,
+                          child: ListTile(
+                            title: Text(transaction.note),
+                            subtitle: Text(date),
+                            trailing: Container(
+                              padding: const .symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: transaction.type == 'in'
+                                    ? Colors.green
+                                    : Colors.red,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                amount,
+                                style: const TextStyle(color: Colors.white),
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: transaction.type == 'in'
-                                  ? Colors.green
-                                  : Colors.red,
-                              borderRadius: BorderRadius.circular(8),
+                            onTap: () => showTransactionForm(
+                              context,
+                              isBottomSheetOpen,
+                              transaction: transaction,
                             ),
-                            child: Text(
-                              amount,
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                          ),
-                          onTap: () => showTransactionForm(
-                            context,
-                            isBottomSheetOpen,
-                            transaction: transaction,
                           ),
                         );
                       },
