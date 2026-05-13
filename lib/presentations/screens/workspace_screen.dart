@@ -1,3 +1,4 @@
+import 'package:catatuang_flutter/formatters/rupiah_text_formatter.dart';
 import 'package:catatuang_flutter/presentations/forms/workspace_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,19 +60,31 @@ class WorkspaceScreen extends HookWidget {
                   final workspace = workspaces[index];
                   final summaryAmount =
                       workspace.transactionSummary?.totalBalance ?? 0;
-                  final formatter = NumberFormat.currency(
-                    locale: 'id',
-                    symbol: 'Rp ',
-                    decimalDigits: 0,
-                  );
-                  final formattedSummaryAmount = formatter.format(
+                  final formattedSummaryAmount = RupiahTextFormatter().format(
                     summaryAmount,
                   );
                   return Card(
                     clipBehavior: .antiAlias,
                     child: ListTile(
                       title: Text(workspace.name),
-                      trailing: Text(formattedSummaryAmount),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(formattedSummaryAmount),
+                          if (summaryAmount < 0)
+                            const Icon(
+                              Icons.arrow_downward,
+                              color: Colors.red,
+                              size: 16,
+                            ),
+                          if (summaryAmount > 0)
+                            const Icon(
+                              Icons.arrow_upward,
+                              color: Colors.green,
+                              size: 16,
+                            ),
+                        ],
+                      ),
                       onTap: () => showWorkspaceForm(
                         context,
                         isBottomSheetOpen,

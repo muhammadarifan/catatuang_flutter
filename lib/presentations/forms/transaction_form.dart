@@ -4,6 +4,7 @@ import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_bloc.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_event.dart';
 import 'package:catatuang_flutter/blocs/wallet/wallet_state.dart';
+import 'package:catatuang_flutter/formatters/rupiah_text_formatter.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
 import 'package:catatuang_flutter/models/wallet/wallet.dart';
 import 'package:flutter/material.dart';
@@ -86,7 +87,7 @@ class TransactionForm extends HookWidget {
     final transactionBloc = useMemoized(() => GetIt.I<TransactionBloc>());
     final walletBloc = useMemoized(() => GetIt.I<WalletBloc>());
     final amountController = useTextEditingController(
-      text: transaction?.amount.toString(),
+      text: RupiahTextFormatter().format(transaction?.amount ?? 0),
     );
     final noteController = useTextEditingController(text: transaction?.note);
     final typeState = useMemoized(() => ValueNotifier(transaction?.type));
@@ -119,7 +120,10 @@ class TransactionForm extends HookWidget {
             TextFormField(
               controller: amountController,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                RupiahTextFormatter(),
+              ],
               decoration: const InputDecoration(
                 labelText: 'Amount',
                 border: OutlineInputBorder(),
@@ -210,8 +214,9 @@ class TransactionForm extends HookWidget {
                         height: 48,
                         child: OutlinedButton(
                           onPressed: () {
-                            final amount = int.tryParse(amountController.text);
-                            if (amount == null) return;
+                            final amount = RupiahTextFormatter.parse(
+                              amountController.text,
+                            );
                             save(
                               context,
                               amount: amount,

@@ -1,3 +1,4 @@
+import 'package:catatuang_flutter/formatters/rupiah_text_formatter.dart';
 import 'package:catatuang_flutter/presentations/forms/wallet_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -133,19 +134,20 @@ class WalletsScreen extends HookWidget {
                       itemCount: filteredWallets.length,
                       itemBuilder: (context, index) {
                         final wallet = filteredWallets[index];
-                        final formatter = NumberFormat.currency(
-                          locale: 'id',
-                          symbol: 'Rp ',
-                          decimalDigits: 0,
-                        );
                         final totalIn = wallet.transactionSummary?.totalIn ?? 0;
                         final totalOut =
                             wallet.transactionSummary?.totalOut ?? 0;
                         final balance = wallet.transactionSummary?.balance ?? 0;
 
-                        final formattedTotalIn = formatter.format(totalIn);
-                        final formattedTotalOut = formatter.format(totalOut);
-                        final formattedBalance = formatter.format(balance);
+                        final formattedTotalIn = RupiahTextFormatter().format(
+                          totalIn,
+                        );
+                        final formattedTotalOut = RupiahTextFormatter().format(
+                          totalOut,
+                        );
+                        final formattedBalance = RupiahTextFormatter().format(
+                          balance,
+                        );
 
                         return Card(
                           clipBehavior: .antiAlias,
@@ -191,7 +193,24 @@ class WalletsScreen extends HookWidget {
                                 ),
                               ],
                             ),
-                            trailing: Text(formattedBalance),
+                            trailing: Row(
+                              mainAxisSize: .min,
+                              children: [
+                                Text(formattedBalance),
+                                if (balance < 0)
+                                  const Icon(
+                                    Icons.arrow_downward,
+                                    color: Colors.red,
+                                    size: 16,
+                                  ),
+                                if (balance > 0)
+                                  const Icon(
+                                    Icons.arrow_upward,
+                                    color: Colors.green,
+                                    size: 16,
+                                  ),
+                              ],
+                            ),
                             onTap: () => showWalletForm(
                               context,
                               isBottomSheetOpen,

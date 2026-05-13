@@ -2,6 +2,8 @@ import 'package:catatuang_flutter/blocs/transaction/transaction_bloc.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_event.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
+import 'package:catatuang_flutter/presentations/screens/transactions_screen.dart';
+import 'package:catatuang_flutter/presentations/screens/workspace_screen.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -48,11 +50,8 @@ class HomeScreen extends HookWidget {
             return state.when(
               initial: () => const Center(child: Text('Initializing...')),
               loading: () => const Center(child: CircularProgressIndicator()),
-              success: (transactions, totalAmount) => _buildSuccessView(
-                context,
-                transactions,
-                totalAmount,
-              ),
+              success: (transactions, totalAmount) =>
+                  _buildSuccessView(context, transactions, totalAmount),
               error: (message) => Center(child: Text('Error: $message')),
             );
           },
@@ -142,7 +141,8 @@ class HomeScreen extends HookWidget {
                             PieChartSectionData(
                               value: totalIncome.toDouble(),
                               color: Colors.green,
-                              title: 'Income\n${numberFormatter.format(totalIncome)}',
+                              title:
+                                  'Income\n${numberFormatter.format(totalIncome)}',
                               radius: 60,
                               titleStyle: const TextStyle(
                                 fontSize: 12,
@@ -154,7 +154,8 @@ class HomeScreen extends HookWidget {
                             PieChartSectionData(
                               value: totalExpense.toDouble(),
                               color: Colors.red,
-                              title: 'Expense\n${numberFormatter.format(totalExpense)}',
+                              title:
+                                  'Expense\n${numberFormatter.format(totalExpense)}',
                               radius: 60,
                               titleStyle: const TextStyle(
                                 fontSize: 12,
@@ -189,24 +190,35 @@ class HomeScreen extends HookWidget {
               itemCount: displayedTransactions.length,
               itemBuilder: (context, index) {
                 final transaction = displayedTransactions[index];
-                final date = DateFormat('dd MMM yyyy').format(transaction.created);
+                final date = DateFormat(
+                  'dd MMM yyyy',
+                ).format(transaction.created);
                 final amount = numberFormatter.format(transaction.amount);
                 return Card(
                   child: ListTile(
                     title: Text(transaction.note),
                     subtitle: Text(date),
                     trailing: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: transaction.type == 'in' ? Colors.green : Colors.red,
+                        color: transaction.type == 'in'
+                            ? Colors.green
+                            : Colors.red,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        amount,
+                        transaction.type == 'in' ? '+$amount' : '-$amount',
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
-                    onTap: () => context.go('/transactions'),
+                    onTap: () => TransactionsScreen().showTransactionForm(
+                      context,
+                      ValueNotifier(false),
+                      transaction: transaction,
+                    ),
                   ),
                 );
               },

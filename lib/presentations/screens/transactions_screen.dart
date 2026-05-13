@@ -118,7 +118,9 @@ class TransactionsScreen extends HookWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                amount,
+                                transaction.type == 'in'
+                                    ? '+$amount'
+                                    : '-$amount',
                                 style: const TextStyle(color: Colors.white),
                               ),
                             ),

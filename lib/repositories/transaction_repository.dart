@@ -47,7 +47,7 @@ class TransactionRepository {
     }
     final records = await pb
         .collection('transactions')
-        .getFullList(filter: filter);
+        .getFullList(filter: filter, sort: '-created');
     return records.map((r) => Transaction.fromJson(r.toJson())).toList();
   }
 }
