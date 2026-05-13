@@ -3,7 +3,6 @@ import 'package:catatuang_flutter/blocs/transaction/transaction_event.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_state.dart';
 import 'package:catatuang_flutter/models/transaction/transaction.dart';
 import 'package:catatuang_flutter/presentations/screens/transactions_screen.dart';
-import 'package:catatuang_flutter/presentations/screens/workspace_screen.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +41,23 @@ class HomeScreen extends HookWidget {
                 context.go('/login');
               },
               icon: const Icon(Icons.logout),
+            ),
+            IconButton(
+              onPressed: () {
+                showAboutDialog(
+                  context: context,
+                  applicationName: "Catatuang",
+                  applicationVersion: "1.0.4",
+                  applicationLegalese: "Copyright © 2026 Catatuang",
+                  children: [
+                    const Text(
+                      "Catatuang is a personal finance app that helps you track your expenses and income.",
+                    ),
+                    const Text("It is built with Flutter and Pocketbase."),
+                  ],
+                );
+              },
+              icon: const Icon(Icons.people),
             ),
           ],
         ),
