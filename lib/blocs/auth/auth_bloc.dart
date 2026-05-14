@@ -9,12 +9,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this.authRepository) : super(const AuthState.initial()) {
     on<AuthEvent>((event, emit) async {
       await event.when(
+        init: () => _onInit(emit),
         login: (email, password) => _onLogin(email, password, emit),
         register: (email, password, name) =>
             _onRegister(email, password, name, emit),
         logout: () => _onLogout(emit),
       );
     });
+
+    add(const AuthEvent.init());
   }
 
   Future<void> _onLogin(
@@ -47,6 +50,25 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onLogout(Emitter<AuthState> emit) async {
-    emit(const AuthState.unauthenticated());
+    emit(const AuthState.loading());
+    try {
+      await authRepository.logout();
+      emit(AuthState.unauthenticated());
+    } catch (e) {
+      emit(AuthState.error(e.toString()));
+    }
+  }
+
+  Future<void> _onInit(Emitter<AuthState> emit) async {
+    try {
+      final user = await authRepository.getCurrentUser();
+      if (user == null) {
+        emit(const AuthState.unauthenticated());
+        return;
+      }
+      emit(AuthState.authenticated(user));
+    } catch (e) {
+      emit(AuthState.error(e.toString()));
+    }
   }
 }

@@ -55,10 +55,11 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Login value)?  login,TResult Function( _Register value)?  register,TResult Function( _Logout value)?  logout,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Init value)?  init,TResult Function( _Login value)?  login,TResult Function( _Register value)?  register,TResult Function( _Logout value)?  logout,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Login() when login != null:
+case _Init() when init != null:
+return init(_that);case _Login() when login != null:
 return login(_that);case _Register() when register != null:
 return register(_that);case _Logout() when logout != null:
 return logout(_that);case _:
@@ -79,10 +80,11 @@ return logout(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Login value)  login,required TResult Function( _Register value)  register,required TResult Function( _Logout value)  logout,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Init value)  init,required TResult Function( _Login value)  login,required TResult Function( _Register value)  register,required TResult Function( _Logout value)  logout,}){
 final _that = this;
 switch (_that) {
-case _Login():
+case _Init():
+return init(_that);case _Login():
 return login(_that);case _Register():
 return register(_that);case _Logout():
 return logout(_that);case _:
@@ -102,10 +104,11 @@ return logout(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Login value)?  login,TResult? Function( _Register value)?  register,TResult? Function( _Logout value)?  logout,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Init value)?  init,TResult? Function( _Login value)?  login,TResult? Function( _Register value)?  register,TResult? Function( _Logout value)?  logout,}){
 final _that = this;
 switch (_that) {
-case _Login() when login != null:
+case _Init() when init != null:
+return init(_that);case _Login() when login != null:
 return login(_that);case _Register() when register != null:
 return register(_that);case _Logout() when logout != null:
 return logout(_that);case _:
@@ -125,9 +128,10 @@ return logout(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email,  String password)?  login,TResult Function( String email,  String password,  String name)?  register,TResult Function()?  logout,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  init,TResult Function( String email,  String password)?  login,TResult Function( String email,  String password,  String name)?  register,TResult Function()?  logout,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Login() when login != null:
+case _Init() when init != null:
+return init();case _Login() when login != null:
 return login(_that.email,_that.password);case _Register() when register != null:
 return register(_that.email,_that.password,_that.name);case _Logout() when logout != null:
 return logout();case _:
@@ -148,9 +152,10 @@ return logout();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email,  String password)  login,required TResult Function( String email,  String password,  String name)  register,required TResult Function()  logout,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  init,required TResult Function( String email,  String password)  login,required TResult Function( String email,  String password,  String name)  register,required TResult Function()  logout,}) {final _that = this;
 switch (_that) {
-case _Login():
+case _Init():
+return init();case _Login():
 return login(_that.email,_that.password);case _Register():
 return register(_that.email,_that.password,_that.name);case _Logout():
 return logout();case _:
@@ -170,9 +175,10 @@ return logout();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email,  String password)?  login,TResult? Function( String email,  String password,  String name)?  register,TResult? Function()?  logout,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  init,TResult? Function( String email,  String password)?  login,TResult? Function( String email,  String password,  String name)?  register,TResult? Function()?  logout,}) {final _that = this;
 switch (_that) {
-case _Login() when login != null:
+case _Init() when init != null:
+return init();case _Login() when login != null:
 return login(_that.email,_that.password);case _Register() when register != null:
 return register(_that.email,_that.password,_that.name);case _Logout() when logout != null:
 return logout();case _:
@@ -182,6 +188,38 @@ return logout();case _:
 }
 
 }
+
+/// @nodoc
+
+
+class _Init implements AuthEvent {
+  const _Init();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Init);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AuthEvent.init()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 

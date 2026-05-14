@@ -1,3 +1,4 @@
+import 'package:catatuang_flutter/models/user/user.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 class AuthRepository {
@@ -5,18 +6,23 @@ class AuthRepository {
 
   AuthRepository(this.pb);
 
-  Future<RecordModel> login(String email, String password) async {
+  Future<User?> getCurrentUser() async {
+    return User.fromJson(pb.authStore.record?.toJson() ?? {});
+  }
+
+  Future<void> logout() async {
+    pb.authStore.clear();
+  }
+
+  Future<User> login(String email, String password) async {
     final authData = await pb
         .collection('users')
         .authWithPassword(email, password);
-    return authData.record;
+
+    return User.fromJson(authData.record.toJson());
   }
 
-  Future<RecordModel> register(
-    String email,
-    String password,
-    String name,
-  ) async {
+  Future<User> register(String email, String password, String name) async {
     final data = {
       'email': email,
       'password': password,
@@ -26,6 +32,6 @@ class AuthRepository {
     final record = await pb.collection('users').create(body: data);
     // Optionally, auto-login after register
     // await pb.collection('users').authWithPassword(email, password);
-    return record;
+    return User.fromJson(record.toJson());
   }
 }
