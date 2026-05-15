@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:catatuang_flutter/formatters/rupiah_text_formatter.dart';
 import 'package:catatuang_flutter/presentations/forms/workspace_form.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +9,6 @@ import 'package:catatuang_flutter/blocs/workspace/workspace_state.dart';
 import 'package:catatuang_flutter/models/workspace/workspace.dart';
 import 'package:catatuang_flutter/services/service_locator.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 class WorkspaceScreen extends HookWidget {
   const WorkspaceScreen({super.key});
@@ -48,55 +47,90 @@ class WorkspaceScreen extends HookWidget {
     return MultiBlocProvider(
       providers: [BlocProvider.value(value: workspaceBloc)],
       child: Scaffold(
-        appBar: AppBar(title: const Text('Workspaces')),
-        body: BlocBuilder<WorkspaceBloc, WorkspaceState>(
-          builder: (context, workspaceState) {
-            return workspaceState.when(
-              initial: () => const Center(child: Text('Initializing...')),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              success: (workspaces) => ListView.builder(
-                itemCount: workspaces.length,
-                itemBuilder: (context, index) {
-                  final workspace = workspaces[index];
-                  final summaryAmount =
-                      workspace.transactionSummary?.totalBalance ?? 0;
-                  final formattedSummaryAmount = RupiahTextFormatter().format(
-                    summaryAmount,
-                  );
-                  return Card(
-                    clipBehavior: .antiAlias,
-                    child: ListTile(
-                      title: Text(workspace.name),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(formattedSummaryAmount),
-                          if (summaryAmount < 0)
-                            const Icon(
-                              Icons.arrow_downward,
-                              color: Colors.red,
-                              size: 16,
-                            ),
-                          if (summaryAmount > 0)
-                            const Icon(
-                              Icons.arrow_upward,
-                              color: Colors.green,
-                              size: 16,
-                            ),
-                        ],
-                      ),
-                      onTap: () => showWorkspaceForm(
-                        context,
-                        isBottomSheetOpen,
-                        workspace: workspace,
-                      ),
-                    ),
-                  );
-                },
+        body: Padding(
+          padding: const .symmetric(vertical: 16),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Padding(
+                padding: const .only(top: 16, left: 16, right: 16),
+                child: Text(
+                  'Workspaces',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
               ),
-              error: (message) => Center(child: Text('Error: $message')),
-            );
-          },
+              Padding(
+                padding: const .only(left: 16, right: 16),
+                child: Text(
+                  'Manage your workspaces, you can add, edit, and delete them',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: BlocBuilder<WorkspaceBloc, WorkspaceState>(
+                  builder: (context, workspaceState) {
+                    return workspaceState.when(
+                      initial: () =>
+                          const Center(child: Text('Initializing...')),
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      success: (workspaces) => ListView.separated(
+                        itemCount: workspaces.length,
+                        itemBuilder: (context, index) {
+                          final workspace = workspaces[index];
+                          final summaryAmount =
+                              workspace.transactionSummary?.totalBalance ?? 0;
+                          final formattedSummaryAmount = RupiahTextFormatter()
+                              .format(summaryAmount);
+
+                          return InkWell(
+                            onTap: () => showWorkspaceForm(
+                              context,
+                              isBottomSheetOpen,
+                              workspace: workspace,
+                            ),
+                            child: Container(
+                              padding: const .all(16),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      workspace.name,
+                                      style: context.textTheme.bodyLarge,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  if (summaryAmount < 0)
+                                    const Icon(
+                                      Icons.arrow_downward,
+                                      color: Colors.red,
+                                      size: 16,
+                                    ),
+                                  if (summaryAmount > 0)
+                                    const Icon(
+                                      Icons.arrow_upward,
+                                      color: Colors.green,
+                                      size: 16,
+                                    ),
+                                  Text(formattedSummaryAmount),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return Container(height: 1, color: Colors.grey[300]);
+                        },
+                      ),
+                      error: (message) =>
+                          Center(child: Text('Error: $message')),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
         floatingActionButton: Builder(
           builder: (context) {

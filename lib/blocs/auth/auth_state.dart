@@ -1,6 +1,5 @@
 import 'package:catatuang_flutter/models/user/user.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:pocketbase/pocketbase.dart';
 
 part 'auth_state.freezed.dart';
 

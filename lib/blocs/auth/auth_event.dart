@@ -14,5 +14,6 @@ class AuthEvent with _$AuthEvent {
     required String password,
     required String name,
   }) = _Register;
+  const factory AuthEvent.authWithGoogle() = _AuthWithGoogle;
   const factory AuthEvent.logout() = _Logout;
 }

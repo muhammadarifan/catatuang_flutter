@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,8 +24,13 @@ class LoginScreen extends HookWidget {
   Widget build(BuildContext context) {
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
+    final isPasswordVisible = useState<bool>(false);
+    final formKey = useMemoized(() => GlobalKey<FormState>());
+
+    final authBloc = useMemoized(() => GetIt.I<AuthBloc>());
+
     return BlocProvider.value(
-      value: GetIt.I<AuthBloc>(),
+      value: authBloc,
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           state.whenOrNull(
@@ -32,9 +38,7 @@ class LoginScreen extends HookWidget {
               context.go('/main/home');
             },
             error: (message) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('Login failed: $message')));
+              context.showSnackBar(message: 'Login failed: $message');
             },
           );
         },
@@ -46,52 +50,103 @@ class LoginScreen extends HookWidget {
             );
 
             return Scaffold(
-              appBar: AppBar(title: const Text('Login')),
               body: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    TextField(
-                      controller: emailController,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        border: OutlineInputBorder(),
+                padding: const .all(16.0),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisAlignment: .center,
+                    children: [
+                      Text(
+                        'Login to your account',
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: passwordController,
-                      decoration: const InputDecoration(
-                        labelText: 'Password',
-                        border: OutlineInputBorder(),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: emailController,
+                        decoration: const InputDecoration(
+                          labelText: 'Email',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(8.0),
+                            ),
+                          ),
+                        ),
+                        keyboardType: TextInputType.emailAddress,
+                        autovalidateMode: .onUserInteractionIfError,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your email';
+                          }
+                          return null;
+                        },
                       ),
-                      obscureText: true,
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () => isLoading
-                            ? null
-                            : _login(
-                                context,
-                                email: emailController.text,
-                                password: passwordController.text,
-                              ),
-                        child: isLoading
-                            ? const CircularProgressIndicator()
-                            : const Text('Login'),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: passwordController,
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              isPasswordVisible.value
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
+                            onPressed: () => isPasswordVisible.value =
+                                !isPasswordVisible.value,
+                          ),
+                        ),
+                        keyboardType: TextInputType.visiblePassword,
+                        obscureText: !isPasswordVisible.value,
+                        autovalidateMode: .onUserInteractionIfError,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your password';
+                          }
+                          return null;
+                        },
+                        textCapitalization: TextCapitalization.words,
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        context.push('/register');
-                      },
-                      child: const Text('Don\'t have an account? Register'),
-                    ),
-                  ],
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: FilledButton.icon(
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  if (!formKey.currentState!.validate()) return;
+                                  _login(
+                                    context,
+                                    email: emailController.text,
+                                    password: passwordController.text,
+                                  );
+                                },
+                          icon: isLoading
+                              ? const CircularProgressIndicator()
+                              : const Icon(Icons.login),
+                          label: Text('Login'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () {
+                          GoRouterHelper(context).push('/register');
+                        },
+                        child: const Text('Don\'t have an account? Register'),
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton(
+                        onPressed: () {
+                          authBloc.add(const AuthEvent.authWithGoogle());
+                        },
+                        child: const Text('Login with Google'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

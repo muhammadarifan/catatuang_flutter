@@ -7,6 +7,7 @@ import '../repositories/transaction_repository.dart';
 import '../repositories/wallet_repository.dart';
 import '../repositories/workspace_repository.dart';
 import '../repositories/member_repository.dart';
+import '../repositories/user_repository.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/transaction/transaction_bloc.dart';
 import '../blocs/wallet/wallet_bloc.dart';
@@ -33,6 +34,7 @@ class ServiceLocator {
     _getIt.registerSingleton<WalletRepository>(WalletRepository(pb));
     _getIt.registerSingleton<WorkspaceRepository>(WorkspaceRepository(pb));
     _getIt.registerSingleton<MemberRepository>(MemberRepository(pb));
+    _getIt.registerSingleton<UserRepository>(UserRepository(pb));
 
     // Register blocs
     _getIt.registerSingleton<AuthBloc>(AuthBloc(_getIt<AuthRepository>()));

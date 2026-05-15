@@ -1,3 +1,4 @@
+import 'package:catatuang_flutter/presentations/screens/account_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:get_it/get_it.dart';
@@ -62,6 +63,10 @@ class AppRouter {
           GoRoute(
             path: '/main/members',
             builder: (context, state) => const MembersScreen(),
+          ),
+          GoRoute(
+            path: '/main/account',
+            builder: (context, state) => const AccountScreen(),
           ),
         ],
       ),

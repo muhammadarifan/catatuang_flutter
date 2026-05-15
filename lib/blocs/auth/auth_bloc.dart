@@ -13,6 +13,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         login: (email, password) => _onLogin(email, password, emit),
         register: (email, password, name) =>
             _onRegister(email, password, name, emit),
+        authWithGoogle: () => _onAuthWithGoogle(emit),
         logout: () => _onLogout(emit),
       );
     });
@@ -66,6 +67,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(const AuthState.unauthenticated());
         return;
       }
+      emit(AuthState.authenticated(user));
+    } catch (e) {
+      emit(AuthState.error(e.toString()));
+    }
+  }
+
+  Future<void> _onAuthWithGoogle(Emitter<AuthState> emit) async {
+    try {
+      final user = await authRepository.authWithGoogle();
       emit(AuthState.authenticated(user));
     } catch (e) {
       emit(AuthState.error(e.toString()));
