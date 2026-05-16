@@ -343,7 +343,7 @@ class HomeProfile extends StatelessWidget {
               IconButton.filled(
                 icon: const Icon(Icons.notifications),
                 onPressed: () {
-                  context.read<AuthBloc>().add(const AuthEvent.logout());
+                  context.showSnackBar(message: 'Notifications is coming soon');
                 },
                 tooltip: 'Logout',
               ),

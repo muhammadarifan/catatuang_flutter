@@ -1,3 +1,4 @@
+import 'package:catatuang_flutter/blocs/authenticated_user/authenticated_user_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pocketbase/pocketbase.dart';
@@ -38,6 +39,7 @@ class ServiceLocator {
 
     // Register blocs
     _getIt.registerSingleton<AuthBloc>(AuthBloc(_getIt<AuthRepository>()));
+    _getIt.registerSingleton<AuthenticatedUserBloc>(AuthenticatedUserBloc(_getIt<UserRepository>()));
     _getIt.registerSingleton<TransactionBloc>(
       TransactionBloc(_getIt<TransactionRepository>()),
     );

@@ -74,8 +74,7 @@ class MemberBloc extends Bloc<MemberEvent, MemberState> {
     try {
       final members = await memberRepository.getAll();
       emit(MemberState.success(members));
-    } catch (e, s) {
-      print(s);
+    } catch (e, _) {
       emit(MemberState.error(e.toString()));
     }
   }

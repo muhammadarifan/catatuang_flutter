@@ -1,31 +1,44 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:catatuang_flutter/blocs/auth/auth_event.dart';
+import 'package:catatuang_flutter/blocs/authenticated_user/authenticated_user_bloc.dart';
+import 'package:catatuang_flutter/blocs/authenticated_user/authenticated_user_event.dart';
+import 'package:catatuang_flutter/blocs/authenticated_user/authenticated_user_state.dart';
+import 'package:catatuang_flutter/models/user/user.dart';
+import 'package:catatuang_flutter/presentations/forms/authenticated_user_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:get_it/get_it.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../blocs/auth/auth_bloc.dart';
-import '../../blocs/auth/auth_state.dart';
 
 class AccountScreen extends HookWidget {
   const AccountScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isBottomSheetOpen = useState(false);
     final authBloc = useMemoized(() => GetIt.I<AuthBloc>());
+    final authenticatedUserBloc = useMemoized(
+      () => GetIt.I<AuthenticatedUserBloc>(),
+    );
 
-    return BlocProvider.value(
-      value: authBloc,
-      child: BlocBuilder<AuthBloc, AuthState>(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: authBloc),
+        BlocProvider.value(
+          value: authenticatedUserBloc..add(AuthenticatedUserEvent.load()),
+        ),
+      ],
+      child: BlocBuilder<AuthenticatedUserBloc, AuthenticatedUserState>(
         builder: (context, state) {
           final user = state.maybeWhen(
-            authenticated: (user) => user,
+            loaded: (user) => user,
             orElse: () => null,
           );
 
           return Scaffold(
-            appBar: AppBar(
-              title: const Text('Account'),
-            ),
+            appBar: AppBar(title: const Text('Account')),
             body: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -48,50 +61,71 @@ class AccountScreen extends HookWidget {
                         Positioned(
                           bottom: 0,
                           right: 0,
-                          child: IconButton(
-                            icon: const Icon(Icons.edit),
-                            onPressed: () {
-                              // TODO: Implement change profile
-                            },
-                            style: IconButton.styleFrom(
-                              backgroundColor: context.colorScheme.primary,
-                              foregroundColor: Colors.white,
-                            ),
-                          ),
+                          child:
+                              BlocBuilder<
+                                AuthenticatedUserBloc,
+                                AuthenticatedUserState
+                              >(
+                                builder: (context, state) {
+                                  return IconButton.filled(
+                                    icon: const Icon(Icons.edit),
+                                    onPressed: () async {
+                                      final picker = ImagePicker();
+                                      final XFile? image = await picker
+                                          .pickImage(
+                                            source: ImageSource.gallery,
+                                          );
+
+                                      if (image != null && context.mounted) {
+                                        context.read<AuthenticatedUserBloc>().add(
+                                          AuthenticatedUserEvent.updateProfilePicture(
+                                            filePath: image.path,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 32),
                   // User Details
-                  Text(
-                    user?.name ?? 'Unknown',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
+                  Row(
+                    mainAxisAlignment: .center,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        user?.name ?? 'Unknown',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      IconButton.filled(
+                        onPressed: () {
+                          _showEditNameBottomSheet(
+                            context,
+                            isBottomSheetOpen,
+                            user: user,
+                          );
+                        },
+                        icon: const Icon(Icons.edit),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
                   Text(
                     user?.email ?? 'No email',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Colors.grey,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: Colors.grey),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 48),
-                  // Buttons
+                  Spacer(),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // TODO: Implement change password
-                      },
-                      child: const Text('Ubah Password'),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
+                    height: 48,
+                    child: OutlinedButton(
                       onPressed: () {
                         _showLogoutDialog(context);
                       },
@@ -101,11 +135,12 @@ class AccountScreen extends HookWidget {
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
+                    height: 48,
+                    child: FilledButton(
                       onPressed: () {
                         _showDeleteAccountDialog(context);
                       },
-                      style: ElevatedButton.styleFrom(
+                      style: FilledButton.styleFrom(
                         backgroundColor: Colors.red,
                         foregroundColor: Colors.white,
                       ),
@@ -121,24 +156,42 @@ class AccountScreen extends HookWidget {
     );
   }
 
+  void _showEditNameBottomSheet(
+    BuildContext context,
+    ValueNotifier<bool> isBottomSheetOpen, {
+    User? user,
+  }) {
+    final controller = showBottomSheet(
+      context: context,
+      enableDrag: true,
+      builder: (context) => UserForm(user: user),
+    );
+
+    isBottomSheetOpen.value = true;
+
+    controller.closed.then((_) {
+      isBottomSheetOpen.value = false;
+    });
+  }
+
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext _) {
         return AlertDialog(
           title: const Text('Konfirmasi Logout'),
           content: const Text('Apakah Anda yakin ingin logout?'),
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                context.pop();
               },
               child: const Text('Batal'),
             ),
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
-                // TODO: Implement logout function
+                context.read<AuthBloc>().add(AuthEvent.logout());
+                context.pop();
               },
               child: const Text('Logout'),
             ),
@@ -151,21 +204,25 @@ class AccountScreen extends HookWidget {
   void _showDeleteAccountDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext _) {
         return AlertDialog(
           title: const Text('Konfirmasi Hapus Akun'),
-          content: const Text('Apakah Anda yakin ingin menghapus akun? Tindakan ini tidak dapat dibatalkan.'),
+          content: const Text(
+            'Apakah Anda yakin ingin menghapus akun? Tindakan ini tidak dapat dibatalkan.',
+          ),
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                context.pop();
               },
               child: const Text('Batal'),
             ),
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
-                // TODO: Implement delete account function
+                context.read<AuthenticatedUserBloc>().add(
+                  AuthenticatedUserEvent.deleteAccount(),
+                );
+                context.pop();
               },
               style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: const Text('Hapus'),

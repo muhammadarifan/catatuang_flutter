@@ -8,15 +8,26 @@ class UserRepository {
 
   UserRepository(this.pb);
 
+  Future<User> getAuthenticatedUser() async {
+    final userId = pb.authStore.record!.id;
+    final record = await pb.collection('users').getOne(userId);
+
+    final user = User.fromJson(record.toJson());
+
+    return user.copyWith(
+      avatar: PocketBaseHelper.getFileUrl(
+        record: pb.authStore.record!,
+        fileName: user.avatar ?? '',
+      ).toString(),
+    );
+  }
+
   /// Update user profile picture
   Future<User> updateProfilePicture(String filePath) async {
     final userId = pb.authStore.record!.id;
     final file = await MultipartFile.fromPath('avatar', filePath);
 
-    final record = await pb.collection('users').update(
-      userId,
-      files: [file],
-    );
+    final record = await pb.collection('users').update(userId, files: [file]);
 
     return User.fromJson(record.toJson()).copyWith(
       avatar: PocketBaseHelper.getFileUrl(
@@ -29,10 +40,9 @@ class UserRepository {
   /// Update user name
   Future<User> updateName(String name) async {
     final userId = pb.authStore.record!.id;
-    final record = await pb.collection('users').update(
-      userId,
-      body: {'name': name},
-    );
+    final record = await pb
+        .collection('users')
+        .update(userId, body: {'name': name});
 
     return User.fromJson(record.toJson()).copyWith(
       avatar: PocketBaseHelper.getFileUrl(
@@ -45,10 +55,9 @@ class UserRepository {
   /// Update user email
   Future<User> updateEmail(String email) async {
     final userId = pb.authStore.record!.id;
-    final record = await pb.collection('users').update(
-      userId,
-      body: {'email': email},
-    );
+    final record = await pb
+        .collection('users')
+        .update(userId, body: {'email': email});
 
     return User.fromJson(record.toJson()).copyWith(
       avatar: PocketBaseHelper.getFileUrl(
@@ -61,13 +70,12 @@ class UserRepository {
   /// Update user password
   Future<void> updatePassword(String newPassword) async {
     final userId = pb.authStore.record!.id;
-    await pb.collection('users').update(
-      userId,
-      body: {
-        'password': newPassword,
-        'passwordConfirm': newPassword,
-      },
-    );
+    await pb
+        .collection('users')
+        .update(
+          userId,
+          body: {'password': newPassword, 'passwordConfirm': newPassword},
+        );
   }
 
   /// Delete user account

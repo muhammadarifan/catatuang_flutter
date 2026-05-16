@@ -129,13 +129,19 @@ class WalletForm extends HookWidget {
                 return Row(
                   spacing: 8,
                   children: [
-                    SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        onPressed: () => deleteWallet(context, wallet!.id),
-                        child: Text('Delete'),
+                    if (isEditing)
+                      SizedBox(
+                        height: 48,
+                        child: FilledButton.icon(
+                          onPressed: () => deleteWallet(context, wallet!.id),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                          ),
+                          icon: const Icon(Icons.delete),
+                          label: const Text('Delete'),
+                        ),
                       ),
-                    ),
                     Expanded(
                       child: SizedBox(
                         height: 48,
