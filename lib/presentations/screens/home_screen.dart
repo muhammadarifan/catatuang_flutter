@@ -1,6 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:catatuang_flutter/blocs/auth/auth_bloc.dart';
-import 'package:catatuang_flutter/blocs/auth/auth_event.dart';
 import 'package:catatuang_flutter/blocs/auth/auth_state.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_bloc.dart';
 import 'package:catatuang_flutter/blocs/transaction/transaction_event.dart';
